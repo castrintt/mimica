@@ -1,6 +1,7 @@
 import './globals.css';
 import type { ReactNode } from 'react';
 import { Nunito, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { SoundToggle } from '@/components/SoundToggle';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href="/" className="text-xl font-display">
                 Mímica!
               </a>
+              <SoundToggle />
             </nav>
           </header>
 
