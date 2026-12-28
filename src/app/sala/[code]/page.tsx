@@ -15,6 +15,7 @@ import {
 } from '@/lib/fsm';
 import { D20Die } from '@/components/D20Die';
 import { CategoryDice, CATEGORY_FACES } from '@/components/CategoryDice';
+import { MimeCard } from '@/components/MimeCard';
 import cardsData from '@/data/cards.json';
 
 interface CardData {
@@ -49,6 +50,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const [livreChoice, setLivreChoice] = useState<RoomCategory | null>(null);
   const [remainingMs, setRemainingMs] = useState<number>(0);
   const [selectedGuesserId, setSelectedGuesserId] = useState<string | null>(null);
+  const [rollingPlayerId, setRollingPlayerId] = useState<string | null>(null);
 
   useEffect(() => {
     let channel: any;
@@ -154,6 +156,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
 
   const handleD20Roll = async (player: Player) => {
     if (player.d20_roll != null) return;
+    setRollingPlayerId(player.id);
     const roll = Math.floor(Math.random() * 20) + 1;
     await supabase
       .from('players')
@@ -162,6 +165,9 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     setPlayers(prev =>
       prev.map(p => (p.id === player.id ? { ...p, d20_roll: roll } : p)),
     );
+    setTimeout(() => {
+      setRollingPlayerId(prev => (prev === player.id ? null : prev));
+    }, 450);
   };
 
   const resolveTurnOrder = async () => {
@@ -408,7 +414,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         <div className="grid grid-cols-2 gap-4">
           {players.map(player => (
             <div key={player.id} className="flex items-center gap-3">
-              <D20Die value={player.d20_roll} isRolling={false} layoutId={`d20-die-${player.id}`} />
+              <D20Die value={player.d20_roll} isRolling={rollingPlayerId === player.id} layoutId={`d20-die-${player.id}`} />
               <button
                 onClick={() => handleD20Roll(player)}
                 className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300"
@@ -506,36 +512,23 @@ export default function SalaPage({ params }: { params: { code: string } }) {
           </div>
         </div>
 
-        {isMimePlayer ? (
-          <div className="rounded-card border-2 border-primary bg-surface p-6 text-center space-y-2 shadow-sm">
-            <div className="text-xs uppercase tracking-wider font-bold text-primary">
-              Sua carta secreta
-            </div>
-            <div className="text-3xl font-display font-extrabold">
-              {currentCard ? currentCard.palavra : "Carta sorteada"}
-            </div>
-            {currentCard?.dica && (
-              <div className="text-sm text-on-surface-muted">
-                Dica: {currentCard.dica}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="rounded-card border-2 border-dashed outline-strong bg-surface-container p-6 text-center space-y-2">
-            <div className="text-4xl select-none" aria-hidden="true">?</div>
-            <div className="text-sm font-semibold text-on-surface-muted">
-              Carta secreta — adivinha a mímica de {activePlayer?.name || "jogador"}!
-            </div>
-          </div>
-        )}
+        <MimeCard
+          revealed={isMimePlayer}
+          label="Sua carta secreta"
+          word={currentCard ? currentCard.palavra : "Carta sorteada"}
+          hint={currentCard?.dica}
+          hiddenText={`Carta secreta — adivinha a mímica de ${activePlayer?.name || "jogador"}!`}
+        />
 
         {(isHost || isMimePlayer) && (
-          <button
-            onClick={handleTimerEnd}
-            className="w-full py-3 rounded-lg bg-primary text-white font-bold border-b-4 border-primary-shadow hover:bg-primary-shadow transition"
-          >
-            Encerrar rodada
-          </button>
+          <div className="bottom-action-bar">
+            <button
+              onClick={handleTimerEnd}
+              className="state-change w-full py-3 rounded-lg bg-primary text-white font-bold border-b-4 border-primary-shadow hover:bg-primary-shadow transition"
+            >
+              Encerrar rodada
+            </button>
+          </div>
         )}
       </div>
     );
@@ -602,17 +595,12 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         return (
           <div className="bg-surface-elevated border outline-strong rounded-card p-5 shadow-card space-y-4">
             <h2 className="text-lg font-bold">Resultado da Rodada</h2>
-            <div className="rounded-lg bg-surface p-4 border outline text-center space-y-1">
-              <div className="text-xs uppercase font-bold text-on-surface-muted">
-                {room.current_category || "Carta revelada"}
-              </div>
-              <div className="text-2xl font-display font-extrabold">
-                {revealedCard ? revealedCard.palavra : "—"}
-              </div>
-              {revealedCard?.dica && (
-                <div className="text-sm text-on-surface-muted">{revealedCard.dica}</div>
-              )}
-            </div>
+            <MimeCard
+              revealed={true}
+              label={room.current_category || "Carta revelada"}
+              word={revealedCard ? revealedCard.palavra : "—"}
+              hint={revealedCard?.dica}
+            />
 
             {isHost ? (
               <div className="space-y-3">
@@ -770,7 +758,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         </div>
       )}
 
-      {renderPhase()}
+      <div key={room.phase} className="surface-enter">{renderPhase()}</div>
     </main>
   );
 }
