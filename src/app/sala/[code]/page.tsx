@@ -47,6 +47,8 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const [categoryPreview, setCategoryPreview] = useState<RoomCategory | null>(null);
   const [livreChoiceOpen, setLivreChoiceOpen] = useState(false);
   const [livreChoice, setLivreChoice] = useState<RoomCategory | null>(null);
+  const [remainingMs, setRemainingMs] = useState<number>(0);
+  const [selectedGuesserId, setSelectedGuesserId] = useState<string | null>(null);
 
   useEffect(() => {
     let channel: any;
@@ -102,6 +104,35 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       channel && supabase.removeChannel(channel);
     };
   }, [code, playerId]);
+
+  useEffect(() => {
+    if (!room || room.phase !== GamePhase.MIME_ACTIVE || !room.timer_ends_at) {
+      setRemainingMs(0);
+      return;
+    }
+    let rafId = 0;
+    const endTime = new Date(room.timer_ends_at).getTime();
+    let triggered = false;
+
+    const tick = () => {
+      const left = Math.max(0, endTime - Date.now());
+      setRemainingMs(left);
+      if (left <= 0) {
+        if (!triggered && (playerId === room.host_id || playerId === getActivePlayerId(room.turn_order, room.current_turn_index))) {
+          triggered = true;
+          supabase
+            .from("rooms")
+            .update({ phase: GamePhase.ROUND_RESULT })
+            .eq("code", code);
+        }
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [room?.phase, room?.timer_ends_at, room?.host_id, room?.turn_order, room?.current_turn_index, code, playerId]);
 
   if (!room) {
     return (
@@ -222,20 +253,74 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     setPlayers(prev => prev.map(p => (p.id === targetPlayerId ? { ...p, team } : p)));
   };
 
-  const handleTimerEnd = () => {
-    // Timer countdown handled by MIME_ACTIVE / ROUND_RESULT flow
+  const handleTimerEnd = async () => {
+    if (!isValidTransition(room.phase as GamePhase, GamePhase.ROUND_RESULT)) return;
+    await supabase
+      .from('rooms')
+      .update({ phase: GamePhase.ROUND_RESULT })
+      .eq('code', code);
   };
 
-  const handleRoundResult = async () => {
-    // Update scores, next round or game over logic
-    console.log('Round result');
+  const handleRoundResult = async (winnerId?: string | null) => {
+    if (!isHost) return;
+    if (winnerId) {
+      const winner = players.find(p => p.id === winnerId);
+      if (winner) {
+        const nextScore = (winner.score ?? 0) + 1;
+        const { error: scoreErr } = await supabase
+          .from('players')
+          .update({ score: nextScore })
+          .eq('id', winnerId);
+        if (scoreErr) {
+          setError(scoreErr.message);
+          return;
+        }
+        setPlayers(prev => prev.map(p => (p.id === winnerId ? { ...p, score: nextScore } : p)));
+      }
+    }
+    setSelectedGuesserId(null);
+    const nextIndex = room.turn_order.length > 0
+      ? (room.current_turn_index + 1) % room.turn_order.length
+      : 0;
+    const { error: roomErr } = await supabase
+      .from('rooms')
+      .update({
+        phase: GamePhase.TURN_READY,
+        current_turn_index: nextIndex,
+        current_category: null,
+      })
+      .eq('code', code);
+    if (roomErr) setError(roomErr.message);
+  };
+
+  const handleEndGame = async () => {
+    if (!isHost) return;
+    const { error: roomErr } = await supabase
+      .from('rooms')
+      .update({ phase: GamePhase.GAME_OVER })
+      .eq('code', code);
+    if (roomErr) setError(roomErr.message);
   };
 
   const handleGameOverReset = async () => {
+    if (!isHost) return;
+    await supabase
+      .from('players')
+      .update({ score: 0, d20_roll: null })
+      .eq('room_code', code);
     await supabase
       .from('rooms')
-      .update({ phase: GamePhase.LOBBY })
+      .update({
+        phase: GamePhase.LOBBY,
+        turn_order: [],
+        current_turn_index: 0,
+        current_card_id: 0,
+        current_category: null,
+        used_card_ids: [],
+      })
       .eq('code', code);
+    setSelectedGuesserId(null);
+    setPlayers(prev => prev.map(p => ({ ...p, score: 0, d20_roll: null })));
   };
 
   const activePlayerIdFromFsm = getActivePlayerId(room.turn_order, room.current_turn_index);
@@ -383,10 +468,27 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   };
 
   const renderMIMEActive = () => {
+    const isMimePlayer = playerId === activePlayerIdFromFsm;
+    const currentCard = cards.find(c => c.id === room.current_card_id) || null;
+    const totalMs = Math.max(1000, (room.timer_duration_sec || 60) * 1000);
+    const progress = Math.max(0, Math.min(1, remainingMs / totalMs));
+    const secondsLeft = Math.ceil(remainingMs / 1000);
+
     return (
-      <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
-        <h2 className="text-lg font-bold mb-2">Mímico Ativo</h2>
-        <div className="flex items-center gap-4">
+      <div className="bg-surface-elevated border outline-strong rounded-card p-5 shadow-card space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">Mímico Ativo</h2>
+          <span className="font-mono font-bold text-lg text-primary">{secondsLeft}s</span>
+        </div>
+
+        <div className="w-full h-3 rounded-full bg-surface-container overflow-hidden border outline">
+          <div
+            className={`h-full transition-colors ${secondsLeft <= 10 ? "bg-red-500" : "bg-primary"}`}
+            style={{ width: `${progress * 100}%` }}
+          />
+        </div>
+
+        <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
             {(() => {
               const avatarKey = Number(activePlayer?.avatar ?? 0);
@@ -397,15 +499,44 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             })()}
           </div>
           <div className="flex-1">
-            <div className="text-xl font-bold">{activePlayer?.name}</div>
+            <div className="text-lg font-bold">{activePlayer?.name || "Mímico"}</div>
             <div className="text-xs text-on-surface-muted">
-              {room.current_category ? `Categoria: ${room.current_category}` : 'Categoria vazia'}
+              {room.current_category ? `Categoria: ${room.current_category}` : "Categoria livre"}
             </div>
           </div>
         </div>
-        <div className="text-center text-gray-500 py-4">
-          {categoryPreview ? `Categoria: ${categoryPreview}` : 'Aguardando...'}
-        </div>
+
+        {isMimePlayer ? (
+          <div className="rounded-card border-2 border-primary bg-surface p-6 text-center space-y-2 shadow-sm">
+            <div className="text-xs uppercase tracking-wider font-bold text-primary">
+              Sua carta secreta
+            </div>
+            <div className="text-3xl font-display font-extrabold">
+              {currentCard ? currentCard.palavra : "Carta sorteada"}
+            </div>
+            {currentCard?.dica && (
+              <div className="text-sm text-on-surface-muted">
+                Dica: {currentCard.dica}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-card border-2 border-dashed outline-strong bg-surface-container p-6 text-center space-y-2">
+            <div className="text-4xl select-none" aria-hidden="true">?</div>
+            <div className="text-sm font-semibold text-on-surface-muted">
+              Carta secreta — adivinha a mímica de {activePlayer?.name || "jogador"}!
+            </div>
+          </div>
+        )}
+
+        {(isHost || isMimePlayer) && (
+          <button
+            onClick={handleTimerEnd}
+            className="w-full py-3 rounded-lg bg-primary text-white font-bold border-b-4 border-primary-shadow hover:bg-primary-shadow transition"
+          >
+            Encerrar rodada
+          </button>
+        )}
       </div>
     );
   };
@@ -465,55 +596,111 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       case GamePhase.MIME_ACTIVE:
         return renderMIMEActive();
       
-      case GamePhase.ROUND_RESULT:
+      case GamePhase.ROUND_RESULT: {
+        const revealedCard = cards.find(c => c.id === room.current_card_id) || null;
+        const guessers = players.filter(p => p.id !== activePlayerIdFromFsm);
         return (
-          <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
-            <h2 className="text-lg font-bold mb-2">Resultado da Rodada</h2>
-            <div className="text-center text-lg font-bold">
-              {room.current_category ? `Categoria: ${room.current_category}` : 'Categoria não definida'}
+          <div className="bg-surface-elevated border outline-strong rounded-card p-5 shadow-card space-y-4">
+            <h2 className="text-lg font-bold">Resultado da Rodada</h2>
+            <div className="rounded-lg bg-surface p-4 border outline text-center space-y-1">
+              <div className="text-xs uppercase font-bold text-on-surface-muted">
+                {room.current_category || "Carta revelada"}
+              </div>
+              <div className="text-2xl font-display font-extrabold">
+                {revealedCard ? revealedCard.palavra : "—"}
+              </div>
+              {revealedCard?.dica && (
+                <div className="text-sm text-on-surface-muted">{revealedCard.dica}</div>
+              )}
             </div>
-            <div className="text-center text-gray-500 py-4">
-              {room.current_card_id ? `Carta: ${room.current_card_id}` : 'Carta não definida'}
-            </div>
-            <div className="text-center text-gray-500 py-4">
-              {room.phase === GamePhase.ROUND_RESULT ? 'Próxima rodada...' : 'Fim de jogo.'}
-            </div>
-            {isHost && (
-              <button
-                onClick={handleRoundResult}
-                className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
-                  isHost
-                    ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
-                    : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
-                }`}
-              >
-                Próxima Rodada
-              </button>
+
+            {isHost ? (
+              <div className="space-y-3">
+                <div className="text-sm font-semibold">Quem acertou a mímica?</div>
+                <div className="grid grid-cols-1 gap-2">
+                  {guessers.map(p => {
+                    const selected = selectedGuesserId === p.id;
+                    const avatarSvg = avatars.find(a => a.key === Number(p.avatar ?? 0))?.svg;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setSelectedGuesserId(selected ? null : p.id)}
+                        className={`flex items-center gap-3 p-2 rounded-lg border-2 text-left transition ${
+                          selected
+                            ? "border-primary bg-primary/10"
+                            : "border-transparent bg-surface outline"
+                        }`}
+                      >
+                        <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center bg-surface-container">
+                          {avatarSvg && <span dangerouslySetInnerHTML={{ __html: avatarSvg }} />}
+                        </div>
+                        <span className="flex-1 font-semibold text-sm">{p.name}</span>
+                        <span className="text-xs text-on-surface-muted">{p.score} pts</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  onClick={() => handleRoundResult(selectedGuesserId)}
+                  className="w-full py-3 rounded-lg bg-primary hover:bg-primary-shadow border-b-4 border-primary-shadow text-white font-bold transition"
+                >
+                  {selectedGuesserId ? "Confirmar +1 ponto e próxima rodada" : "Ninguém acertou — Próxima rodada"}
+                </button>
+                <button
+                  onClick={handleEndGame}
+                  className="w-full py-2 rounded-lg border outline text-sm font-semibold hover:bg-surface-container transition"
+                >
+                  Encerrar jogo e ver pódio
+                </button>
+              </div>
+            ) : (
+              <div className="text-center text-sm text-on-surface-muted py-2">
+                Aguardando o host confirmar quem acertou...
+              </div>
             )}
           </div>
         );
-      
-      case GamePhase.GAME_OVER:
+      }
+
+      case GamePhase.GAME_OVER: {
+        const podium = [...players].sort((a, b) => b.score - a.score).slice(0, 3);
+        const medals = ["🥇", "🥈", "🥉"];
         return (
-          <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
-            <h2 className="text-lg font-bold mb-2">Fim de Jogo</h2>
-            <div className="text-center text-xl font-bold">
-              Pódio: Top 3 Pontuações
+          <div className="bg-surface-elevated border outline-strong rounded-card p-5 shadow-card space-y-4">
+            <h2 className="text-xl font-display font-extrabold text-center">Fim de Jogo</h2>
+            <div className="space-y-2">
+              {podium.map((p, idx) => {
+                const avatarSvg = avatars.find(a => a.key === Number(p.avatar ?? 0))?.svg;
+                return (
+                  <div
+                    key={p.id}
+                    className="flex items-center gap-3 p-3 rounded-lg bg-surface border outline"
+                  >
+                    <span className="text-2xl w-8 text-center">{medals[idx] || idx + 1}</span>
+                    <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center bg-surface-container">
+                      {avatarSvg && <span dangerouslySetInnerHTML={{ __html: avatarSvg }} />}
+                    </div>
+                    <div className="flex-1 font-bold">{p.name}</div>
+                    <div className="font-mono font-bold text-primary">{p.score} pts</div>
+                  </div>
+                );
+              })}
             </div>
-            <div className="text-center text-gray-500 py-4">
-              <button
-                onClick={handleGameOverReset}
-                className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
-                  isHost
-                    ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
-                    : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
-                }`}
-              >
-                Jogar novamente
-              </button>
-            </div>
+            <button
+              onClick={handleGameOverReset}
+              disabled={!isHost}
+              className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+                isHost
+                  ? "bg-primary hover:bg-primary-shadow border-primary-shadow"
+                  : "bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300"
+              }`}
+            >
+              Jogar novamente
+            </button>
           </div>
         );
+      }
       
       default:
         return null;

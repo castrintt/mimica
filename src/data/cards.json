@@ -1,27 +1,1202 @@
 [
-  { "id": 1, "categoria": "Pessoa", "palavra": "Professor", "dica": "Quem dá aula" },
-  { "id": 2, "categoria": "Pessoa", "palavra": "Atendente", "dica": "Quem recebe pedidos" },
-  { "id": 3, "categoria": "Pessoa", "palavra": "DJ", "dica": "Quem toca música" },
-  { "id": 4, "categoria": "Pessoa", "palavra": "Jantar", "dica": "Que sente no estômago" },
-  { "id": 5, "categoria": "Pessoa", "palavra": "Amigo", "dica": "Amigo de infância" },
-  { "id": 6, "categoria": "Objeto", "palavra": "Chave", "dica": "Abrindo portas" },
-  { "id": 7, "categoria": "Objeto", "palavra": "Livro", "dica": "Páginas de história" },
-  { "id": 8, "categoria": "Objeto", "palavra": "Relógio", "dica": "Tempo passando" },
-  { "id": 9, "categoria": "Objeto", "palavra": "Placa", "dica": "Sinalização" },
-  { "id": 10, "categoria": "Objeto", "palavra": "Pencil", "dica": "Para escrever" },
-  { "id": 11, "categoria": "Acao", "palavra": "Correr", "dica": "Pular rápido" },
-  { "id": 12, "categoria": "Acao", "palavra": "Falar", "dica": "Usar a boca" },
-  { "id": 13, "categoria": "Acao", "palavra": "Saltar", "dica": "Pular com força" },
-  { "id": 14, "categoria": "Acao", "palavra": "Chutar", "dica": "Mover com o pé" },
-  { "id": 15, "categoria": "Acao", "palavra": "Gritar", "dica": "Falar alto" },
-  { "id": 16, "categoria": "Lazer", "palavra": "Lavar louça", "dica": "Limpar utensílios" },
-  { "id": 17, "categoria": "Lazer", "palavra": "Desenhar", "dica": "Usar lápis" },
-  { "id": 18, "categoria": "Lazer", "palavra": "Assistir TV", "dica": "Sintonizar canal" },
-  { "id": 19, "categoria": "Lazer", "palavra": "Brincar", "dica": "Diversão com outros" },
-  { "id": 20, "categoria": "Lazer", "palavra": "Sonhar", "dica": "Imaginar vidas" },
-  { "id": 21, "categoria": "Dificil", "palavra": "Construir", "dica": "Criar com blocos" },
-  { "id": 22, "categoria": "Dificil", "palavra": "Decidir", "dica": "Escolher rápido" },
-  { "id": 23, "categoria": "Dificil", "palavra": "Resolver", "dica": "Encontrar solução" },
-  { "id": 24, "categoria": "Dificil", "palavra": "Aprender", "dica": "Ganhar conhecimento" },
-  { "id": 25, "categoria": "Dificil", "palavra": "Organizar", "dica": "Arrumar em ordem" }
+  {
+    "id": 1,
+    "categoria": "Pessoa",
+    "palavra": "Professor",
+    "dica": "Quem dá aula"
+  },
+  {
+    "id": 2,
+    "categoria": "Pessoa",
+    "palavra": "Atendente",
+    "dica": "Quem recebe pedidos"
+  },
+  {
+    "id": 3,
+    "categoria": "Pessoa",
+    "palavra": "DJ",
+    "dica": "Quem toca música na festa"
+  },
+  {
+    "id": 4,
+    "categoria": "Pessoa",
+    "palavra": "Médico",
+    "dica": "Quem cuida da saúde"
+  },
+  {
+    "id": 5,
+    "categoria": "Pessoa",
+    "palavra": "Bombeiro",
+    "dica": "Quem apaga incêndio"
+  },
+  {
+    "id": 6,
+    "categoria": "Pessoa",
+    "palavra": "Policial",
+    "dica": "Quem mantém a ordem"
+  },
+  {
+    "id": 7,
+    "categoria": "Pessoa",
+    "palavra": "Chef de cozinha",
+    "dica": "Quem comanda o fogão"
+  },
+  {
+    "id": 8,
+    "categoria": "Pessoa",
+    "palavra": "Garçom",
+    "dica": "Quem serve as mesas"
+  },
+  {
+    "id": 9,
+    "categoria": "Pessoa",
+    "palavra": "Dentista",
+    "dica": "Quem cuida dos dentes"
+  },
+  {
+    "id": 10,
+    "categoria": "Pessoa",
+    "palavra": "Piloto",
+    "dica": "Quem dirige o avião"
+  },
+  {
+    "id": 11,
+    "categoria": "Pessoa",
+    "palavra": "Astronauta",
+    "dica": "Quem viaja para o espaço"
+  },
+  {
+    "id": 12,
+    "categoria": "Pessoa",
+    "palavra": "Mágico",
+    "dica": "Quem faz truques e ilusões"
+  },
+  {
+    "id": 13,
+    "categoria": "Pessoa",
+    "palavra": "Palhaço",
+    "dica": "Quem faz rir no circo"
+  },
+  {
+    "id": 14,
+    "categoria": "Pessoa",
+    "palavra": "Bailarina",
+    "dica": "Quem dança na ponta do pé"
+  },
+  {
+    "id": 15,
+    "categoria": "Pessoa",
+    "palavra": "Fotógrafo",
+    "dica": "Quem tira fotos"
+  },
+  {
+    "id": 16,
+    "categoria": "Pessoa",
+    "palavra": "Pintor",
+    "dica": "Quem pinta quadros ou paredes"
+  },
+  {
+    "id": 17,
+    "categoria": "Pessoa",
+    "palavra": "Mecânico",
+    "dica": "Quem conserta carros"
+  },
+  {
+    "id": 18,
+    "categoria": "Pessoa",
+    "palavra": "Padeiro",
+    "dica": "Quem faz pão quentinho"
+  },
+  {
+    "id": 19,
+    "categoria": "Pessoa",
+    "palavra": "Carteiro",
+    "dica": "Quem entrega cartas"
+  },
+  {
+    "id": 20,
+    "categoria": "Pessoa",
+    "palavra": "Cabeleireiro",
+    "dica": "Quem corta e penteia cabelo"
+  },
+  {
+    "id": 21,
+    "categoria": "Pessoa",
+    "palavra": "Goleiro",
+    "dica": "Quem defende o gol"
+  },
+  {
+    "id": 22,
+    "categoria": "Pessoa",
+    "palavra": "Juiz",
+    "dica": "Quem apita o jogo"
+  },
+  {
+    "id": 23,
+    "categoria": "Pessoa",
+    "palavra": "Cantor",
+    "dica": "Quem canta no palco"
+  },
+  {
+    "id": 24,
+    "categoria": "Pessoa",
+    "palavra": "Ator",
+    "dica": "Quem atua no teatro ou filme"
+  },
+  {
+    "id": 25,
+    "categoria": "Pessoa",
+    "palavra": "Pirata",
+    "dica": "Quem navega buscando tesouro"
+  },
+  {
+    "id": 26,
+    "categoria": "Pessoa",
+    "palavra": "Ninja",
+    "dica": "Guerreiro silencioso"
+  },
+  {
+    "id": 27,
+    "categoria": "Pessoa",
+    "palavra": "Robô",
+    "dica": "Máquina que imita gente"
+  },
+  {
+    "id": 28,
+    "categoria": "Pessoa",
+    "palavra": "Zumbi",
+    "dica": "Anda devagar com braços esticados"
+  },
+  {
+    "id": 29,
+    "categoria": "Pessoa",
+    "palavra": "Vampiro",
+    "dica": "Tem medo de alho e sol"
+  },
+  {
+    "id": 30,
+    "categoria": "Pessoa",
+    "palavra": "Sereia",
+    "dica": "Metade gente, metade peixe"
+  },
+  {
+    "id": 31,
+    "categoria": "Pessoa",
+    "palavra": "Rei",
+    "dica": "Usa coroa no castelo"
+  },
+  {
+    "id": 32,
+    "categoria": "Pessoa",
+    "palavra": "Detetive",
+    "dica": "Investiga pistas com lupa"
+  },
+  {
+    "id": 33,
+    "categoria": "Pessoa",
+    "palavra": "Bebê",
+    "dica": "Chora e engatinha"
+  },
+  {
+    "id": 34,
+    "categoria": "Pessoa",
+    "palavra": "Vovó",
+    "dica": "Faz tricô e conta histórias"
+  },
+  {
+    "id": 35,
+    "categoria": "Pessoa",
+    "palavra": "Surfista",
+    "dica": "Pega onda no mar"
+  },
+  {
+    "id": 36,
+    "categoria": "Pessoa",
+    "palavra": "Salva-vidas",
+    "dica": "Vigía a praia ou piscina"
+  },
+  {
+    "id": 37,
+    "categoria": "Pessoa",
+    "palavra": "Veterinário",
+    "dica": "Cuida de animais"
+  },
+  {
+    "id": 38,
+    "categoria": "Pessoa",
+    "palavra": "Youtuber",
+    "dica": "Grava vídeos para a internet"
+  },
+  {
+    "id": 39,
+    "categoria": "Pessoa",
+    "palavra": "Taxista",
+    "dica": "Dirige carro amarelo ou preto"
+  },
+  {
+    "id": 40,
+    "categoria": "Pessoa",
+    "palavra": "Pescador",
+    "dica": "Joga a vara no rio"
+  },
+  {
+    "id": 41,
+    "categoria": "Objeto",
+    "palavra": "Chave",
+    "dica": "Abre portas e cadeados"
+  },
+  {
+    "id": 42,
+    "categoria": "Objeto",
+    "palavra": "Livro",
+    "dica": "Tem páginas com histórias"
+  },
+  {
+    "id": 43,
+    "categoria": "Objeto",
+    "palavra": "Relógio",
+    "dica": "Mostra as horas"
+  },
+  {
+    "id": 44,
+    "categoria": "Objeto",
+    "palavra": "Lápis",
+    "dica": "Usado para escrever e desenhar"
+  },
+  {
+    "id": 45,
+    "categoria": "Objeto",
+    "palavra": "Tesoura",
+    "dica": "Corta papel"
+  },
+  {
+    "id": 46,
+    "categoria": "Objeto",
+    "palavra": "Guarda-chuva",
+    "dica": "Protege da chuva"
+  },
+  {
+    "id": 47,
+    "categoria": "Objeto",
+    "palavra": "Óculos",
+    "dica": "Ajuda a enxergar melhor"
+  },
+  {
+    "id": 48,
+    "categoria": "Objeto",
+    "palavra": "Escova de dentes",
+    "dica": "Usada depois de comer"
+  },
+  {
+    "id": 49,
+    "categoria": "Objeto",
+    "palavra": "Celular",
+    "dica": "Serve para ligar e mandar mensagem"
+  },
+  {
+    "id": 50,
+    "categoria": "Objeto",
+    "palavra": "Fones de ouvido",
+    "dica": "Para ouvir música só você"
+  },
+  {
+    "id": 51,
+    "categoria": "Objeto",
+    "palavra": "Violão",
+    "dica": "Instrumento de seis cordas"
+  },
+  {
+    "id": 52,
+    "categoria": "Objeto",
+    "palavra": "Bola de futebol",
+    "dica": "Rola no gramado"
+  },
+  {
+    "id": 53,
+    "categoria": "Objeto",
+    "palavra": "Bicicleta",
+    "dica": "Tem duas rodas e pedais"
+  },
+  {
+    "id": 54,
+    "categoria": "Objeto",
+    "palavra": "Martelo",
+    "dica": "Bate pregos na parede"
+  },
+  {
+    "id": 55,
+    "categoria": "Objeto",
+    "palavra": "Vassoura",
+    "dica": "Varre o chão"
+  },
+  {
+    "id": 56,
+    "categoria": "Objeto",
+    "palavra": "Liquidificador",
+    "dica": "Faz vitamina e suco"
+  },
+  {
+    "id": 57,
+    "categoria": "Objeto",
+    "palavra": "Panela",
+    "dica": "Usada para cozinhar"
+  },
+  {
+    "id": 58,
+    "categoria": "Objeto",
+    "palavra": "Travesseiro",
+    "dica": "Apoia a cabeça na cama"
+  },
+  {
+    "id": 59,
+    "categoria": "Objeto",
+    "palavra": "Espelho",
+    "dica": "Mostra seu reflexo"
+  },
+  {
+    "id": 60,
+    "categoria": "Objeto",
+    "palavra": "Lanterna",
+    "dica": "Ilumina no escuro"
+  },
+  {
+    "id": 61,
+    "categoria": "Objeto",
+    "palavra": "Mochila",
+    "dica": "Leva cadernos nas costas"
+  },
+  {
+    "id": 62,
+    "categoria": "Objeto",
+    "palavra": "Carteira",
+    "dica": "Guarda dinheiro e documentos"
+  },
+  {
+    "id": 63,
+    "categoria": "Objeto",
+    "palavra": "Anel",
+    "dica": "Joia usada no dedo"
+  },
+  {
+    "id": 64,
+    "categoria": "Objeto",
+    "palavra": "Coroa",
+    "dica": "Fica na cabeça da realeza"
+  },
+  {
+    "id": 65,
+    "categoria": "Objeto",
+    "palavra": "Cadeira",
+    "dica": "Serve para sentar"
+  },
+  {
+    "id": 66,
+    "categoria": "Objeto",
+    "palavra": "Ventilador",
+    "dica": "Faz vento no calor"
+  },
+  {
+    "id": 67,
+    "categoria": "Objeto",
+    "palavra": "Geladeira",
+    "dica": "Deixa a comida gelada"
+  },
+  {
+    "id": 68,
+    "categoria": "Objeto",
+    "palavra": "Microfone",
+    "dica": "Aumenta a voz"
+  },
+  {
+    "id": 69,
+    "categoria": "Objeto",
+    "palavra": "Câmera",
+    "dica": "Registra fotos e vídeos"
+  },
+  {
+    "id": 70,
+    "categoria": "Objeto",
+    "palavra": "Patins",
+    "dica": "Rodinhas no pé"
+  },
+  {
+    "id": 71,
+    "categoria": "Objeto",
+    "palavra": "Prancha de surfe",
+    "dica": "Desliza nas ondas"
+  },
+  {
+    "id": 72,
+    "categoria": "Objeto",
+    "palavra": "Balanço",
+    "dica": "Vai e vem no parquinho"
+  },
+  {
+    "id": 73,
+    "categoria": "Objeto",
+    "palavra": "Binóculo",
+    "dica": "Enxerga longe"
+  },
+  {
+    "id": 74,
+    "categoria": "Objeto",
+    "palavra": "Ampulheta",
+    "dica": "Mede tempo com areia"
+  },
+  {
+    "id": 75,
+    "categoria": "Objeto",
+    "palavra": "Bússola",
+    "dica": "Aponta o norte"
+  },
+  {
+    "id": 76,
+    "categoria": "Objeto",
+    "palavra": "Tambor",
+    "dica": "Toca com baquetas"
+  },
+  {
+    "id": 77,
+    "categoria": "Objeto",
+    "palavra": "Bexiga",
+    "dica": "Enche de ar e voa"
+  },
+  {
+    "id": 78,
+    "categoria": "Objeto",
+    "palavra": "Pipoca",
+    "dica": "Estoura no filme"
+  },
+  {
+    "id": 79,
+    "categoria": "Objeto",
+    "palavra": "Pizza",
+    "dica": "Redonda e dividida em fatias"
+  },
+  {
+    "id": 80,
+    "categoria": "Objeto",
+    "palavra": "Sorvete",
+    "dica": "Gelado na casquinha"
+  },
+  {
+    "id": 81,
+    "categoria": "Acao",
+    "palavra": "Correr",
+    "dica": "Mover as pernas bem rápido"
+  },
+  {
+    "id": 82,
+    "categoria": "Acao",
+    "palavra": "Pular",
+    "dica": "Sair do chão com impulso"
+  },
+  {
+    "id": 83,
+    "categoria": "Acao",
+    "palavra": "Chutar",
+    "dica": "Bater com o pé"
+  },
+  {
+    "id": 84,
+    "categoria": "Acao",
+    "palavra": "Gritar",
+    "dica": "Falar bem alto"
+  },
+  {
+    "id": 85,
+    "categoria": "Acao",
+    "palavra": "Dançar",
+    "dica": "Mexer o corpo com música"
+  },
+  {
+    "id": 86,
+    "categoria": "Acao",
+    "palavra": "Nadar",
+    "dica": "Mover-se na água"
+  },
+  {
+    "id": 87,
+    "categoria": "Acao",
+    "palavra": "Dirigir",
+    "dica": "Segurar o volante"
+  },
+  {
+    "id": 88,
+    "categoria": "Acao",
+    "palavra": "Cozinhar",
+    "dica": "Mexer a panela"
+  },
+  {
+    "id": 89,
+    "categoria": "Acao",
+    "palavra": "Escovar os dentes",
+    "dica": "Movimento de vai e vem na boca"
+  },
+  {
+    "id": 90,
+    "categoria": "Acao",
+    "palavra": "Lavar o rosto",
+    "dica": "Jogar água no rosto"
+  },
+  {
+    "id": 91,
+    "categoria": "Acao",
+    "palavra": "Bocejar",
+    "dica": "Abrir a boca com sono"
+  },
+  {
+    "id": 92,
+    "categoria": "Acao",
+    "palavra": "Espirrar",
+    "dica": "Atchim!"
+  },
+  {
+    "id": 93,
+    "categoria": "Acao",
+    "palavra": "Aplaudir",
+    "dica": "Bater palmas"
+  },
+  {
+    "id": 94,
+    "categoria": "Acao",
+    "palavra": "Acenar",
+    "dica": "Dar tchau com a mão"
+  },
+  {
+    "id": 95,
+    "categoria": "Acao",
+    "palavra": "Sussurrar",
+    "dica": "Falar bem baixinho no ouvido"
+  },
+  {
+    "id": 96,
+    "categoria": "Acao",
+    "palavra": "Chorando",
+    "dica": "Secar lágrimas"
+  },
+  {
+    "id": 97,
+    "categoria": "Acao",
+    "palavra": "Rir alto",
+    "dica": "Segurar a barriga de tanto rir"
+  },
+  {
+    "id": 98,
+    "categoria": "Acao",
+    "palavra": "Dormir",
+    "dica": "Deitar e fechar os olhos"
+  },
+  {
+    "id": 99,
+    "categoria": "Acao",
+    "palavra": "Acordar",
+    "dica": "Espreguiçar ao levantar"
+  },
+  {
+    "id": 100,
+    "categoria": "Acao",
+    "palavra": "Piscar",
+    "dica": "Fechar um olho só"
+  },
+  {
+    "id": 101,
+    "categoria": "Acao",
+    "palavra": "Assobiar",
+    "dica": "Fazer música com os lábios"
+  },
+  {
+    "id": 102,
+    "categoria": "Acao",
+    "palavra": "Pescar",
+    "dica": "Lançar o anzol e puxar"
+  },
+  {
+    "id": 103,
+    "categoria": "Acao",
+    "palavra": "Remar",
+    "dica": "Empurrar a água no barco"
+  },
+  {
+    "id": 104,
+    "categoria": "Acao",
+    "palavra": "Subir escada",
+    "dica": "Um degrau por vez"
+  },
+  {
+    "id": 105,
+    "categoria": "Acao",
+    "palavra": "Tropeçar",
+    "dica": "Quase cair andando"
+  },
+  {
+    "id": 106,
+    "categoria": "Acao",
+    "palavra": "Equilibrar",
+    "dica": "Andar na corda bamba"
+  },
+  {
+    "id": 107,
+    "categoria": "Acao",
+    "palavra": "Abraçar",
+    "dica": "Envolver alguém nos braços"
+  },
+  {
+    "id": 108,
+    "categoria": "Acao",
+    "palavra": "Empurrar",
+    "dica": "Fazer força para frente"
+  },
+  {
+    "id": 109,
+    "categoria": "Acao",
+    "palavra": "Puxar",
+    "dica": "Trazer uma corda para perto"
+  },
+  {
+    "id": 110,
+    "categoria": "Acao",
+    "palavra": "Cavar",
+    "dica": "Usar a pá na terra"
+  },
+  {
+    "id": 111,
+    "categoria": "Acao",
+    "palavra": "Pintar",
+    "dica": "Passar pincel na parede"
+  },
+  {
+    "id": 112,
+    "categoria": "Acao",
+    "palavra": "Digitar",
+    "dica": "Teclar no computador"
+  },
+  {
+    "id": 113,
+    "categoria": "Acao",
+    "palavra": "Tirar selfie",
+    "dica": "Pose para o celular"
+  },
+  {
+    "id": 114,
+    "categoria": "Acao",
+    "palavra": "Jogar basquete",
+    "dica": "Arremessar na cesta"
+  },
+  {
+    "id": 115,
+    "categoria": "Acao",
+    "palavra": "Jogar tênis",
+    "dica": "Rebater com raquete"
+  },
+  {
+    "id": 116,
+    "categoria": "Acao",
+    "palavra": "Pedalar",
+    "dica": "Girar os pedais"
+  },
+  {
+    "id": 117,
+    "categoria": "Acao",
+    "palavra": "Varrer",
+    "dica": "Limpar o chão com vassoura"
+  },
+  {
+    "id": 118,
+    "categoria": "Acao",
+    "palavra": "Passar roupa",
+    "dica": "Desamassar camisa"
+  },
+  {
+    "id": 119,
+    "categoria": "Acao",
+    "palavra": "Fazer careta",
+    "dica": "Rosto engraçado"
+  },
+  {
+    "id": 120,
+    "categoria": "Acao",
+    "palavra": "Marchar",
+    "dica": "Andar como soldado"
+  },
+  {
+    "id": 121,
+    "categoria": "Lazer",
+    "palavra": "Lavar louça",
+    "dica": "Esfregar pratos e copos"
+  },
+  {
+    "id": 122,
+    "categoria": "Lazer",
+    "palavra": "Desenhar",
+    "dica": "Criar traços no papel"
+  },
+  {
+    "id": 123,
+    "categoria": "Lazer",
+    "palavra": "Assistir TV",
+    "dica": "Ficar no sofá vendo programa"
+  },
+  {
+    "id": 124,
+    "categoria": "Lazer",
+    "palavra": "Jogar videogame",
+    "dica": "Segurar o controle e jogar"
+  },
+  {
+    "id": 125,
+    "categoria": "Lazer",
+    "palavra": "Ler um livro",
+    "dica": "Virar páginas em silêncio"
+  },
+  {
+    "id": 126,
+    "categoria": "Lazer",
+    "palavra": "Ouvir música",
+    "dica": "Dançar com fone"
+  },
+  {
+    "id": 127,
+    "categoria": "Lazer",
+    "palavra": "Fazer piquenique",
+    "dica": "Toalha no parque com lanches"
+  },
+  {
+    "id": 128,
+    "categoria": "Lazer",
+    "palavra": "Acampar",
+    "dica": "Montar barraca na natureza"
+  },
+  {
+    "id": 129,
+    "categoria": "Lazer",
+    "palavra": "Soltar pipa",
+    "dica": "Puxar linha no vento"
+  },
+  {
+    "id": 130,
+    "categoria": "Lazer",
+    "palavra": "Jogar xadrez",
+    "dica": "Mover peças no tabuleiro"
+  },
+  {
+    "id": 131,
+    "categoria": "Lazer",
+    "palavra": "Jogar boliche",
+    "dica": "Derrubar pinos com bola"
+  },
+  {
+    "id": 132,
+    "categoria": "Lazer",
+    "palavra": "Fazer churrasco",
+    "dica": "Assar carne na brasa"
+  },
+  {
+    "id": 133,
+    "categoria": "Lazer",
+    "palavra": "Tomar sol",
+    "dica": "Deitar na praia com protetor"
+  },
+  {
+    "id": 134,
+    "categoria": "Lazer",
+    "palavra": "Pular corda",
+    "dica": "Girar e saltar sem errar"
+  },
+  {
+    "id": 135,
+    "categoria": "Lazer",
+    "palavra": "Andar de skate",
+    "dica": "Deslizar nas quatro rodinhas"
+  },
+  {
+    "id": 136,
+    "categoria": "Lazer",
+    "palavra": "Cantar karaokê",
+    "dica": "Soltar a voz com microfone"
+  },
+  {
+    "id": 137,
+    "categoria": "Lazer",
+    "palavra": "Fazer yoga",
+    "dica": "Alongar e respirar fundo"
+  },
+  {
+    "id": 138,
+    "categoria": "Lazer",
+    "palavra": "Meditar",
+    "dica": "Olhos fechados em silêncio"
+  },
+  {
+    "id": 139,
+    "categoria": "Lazer",
+    "palavra": "Plantar flores",
+    "dica": "Cuidar do jardim"
+  },
+  {
+    "id": 140,
+    "categoria": "Lazer",
+    "palavra": "Passear com cachorro",
+    "dica": "Segurar a coleira"
+  },
+  {
+    "id": 141,
+    "categoria": "Lazer",
+    "palavra": "Fazer bolo",
+    "dica": "Bater massa e colocar no forno"
+  },
+  {
+    "id": 142,
+    "categoria": "Lazer",
+    "palavra": "Comer pipoca no cinema",
+    "dica": "Olhar a tela grande"
+  },
+  {
+    "id": 143,
+    "categoria": "Lazer",
+    "palavra": "Jogar cartas",
+    "dica": "Baralho na mesa"
+  },
+  {
+    "id": 144,
+    "categoria": "Lazer",
+    "palavra": "Montar quebra-cabeça",
+    "dica": "Encaixar pecinhas"
+  },
+  {
+    "id": 145,
+    "categoria": "Lazer",
+    "palavra": "Brincar de esconde-esconde",
+    "dica": "Contar e procurar"
+  },
+  {
+    "id": 146,
+    "categoria": "Lazer",
+    "palavra": "Brincar de pega-pega",
+    "dica": "Correr para não ser tocado"
+  },
+  {
+    "id": 147,
+    "categoria": "Lazer",
+    "palavra": "Patinação no gelo",
+    "dica": "Deslizar equilibrando"
+  },
+  {
+    "id": 148,
+    "categoria": "Lazer",
+    "palavra": "Tocar bateria",
+    "dica": "Baquetas e pratos"
+  },
+  {
+    "id": 149,
+    "categoria": "Lazer",
+    "palavra": "Tirar foto na praia",
+    "dica": "Pose com o sol"
+  },
+  {
+    "id": 150,
+    "categoria": "Lazer",
+    "palavra": "Fazer tricô",
+    "dica": "Agulhas e lã"
+  },
+  {
+    "id": 151,
+    "categoria": "Lazer",
+    "palavra": "Pintar unhas",
+    "dica": "Soprar para secar"
+  },
+  {
+    "id": 152,
+    "categoria": "Lazer",
+    "palavra": "Fazer origami",
+    "dica": "Dobrar papel"
+  },
+  {
+    "id": 153,
+    "categoria": "Lazer",
+    "palavra": "Observação de estrelas",
+    "dica": "Olhar para o céu à noite"
+  },
+  {
+    "id": 154,
+    "categoria": "Lazer",
+    "palavra": "Andar de montanha-russa",
+    "dica": "Braços para cima gritando"
+  },
+  {
+    "id": 155,
+    "categoria": "Lazer",
+    "palavra": "Balançar na rede",
+    "dica": "Relaxar no calor"
+  },
+  {
+    "id": 156,
+    "categoria": "Lazer",
+    "palavra": "Tomar café",
+    "dica": "Xícara quentinha"
+  },
+  {
+    "id": 157,
+    "categoria": "Lazer",
+    "palavra": "Jogar ping-pong",
+    "dica": "Raquete pequena na mesa"
+  },
+  {
+    "id": 158,
+    "categoria": "Lazer",
+    "palavra": "Jogar sinuca",
+    "dica": "Usar o taco na bola"
+  },
+  {
+    "id": 159,
+    "categoria": "Lazer",
+    "palavra": "Fazer massagem",
+    "dica": "Relaxar os ombros"
+  },
+  {
+    "id": 160,
+    "categoria": "Lazer",
+    "palavra": "Dançar forró",
+    "dica": "Dois pra lá, dois pra cá"
+  },
+  {
+    "id": 161,
+    "categoria": "Dificil",
+    "palavra": "Gravidade",
+    "dica": "O que faz tudo cair"
+  },
+  {
+    "id": 162,
+    "categoria": "Dificil",
+    "palavra": "Silêncio",
+    "dica": "Dedo na frente da boca"
+  },
+  {
+    "id": 163,
+    "categoria": "Dificil",
+    "palavra": "Saudade",
+    "dica": "Falta de alguém ou lugar"
+  },
+  {
+    "id": 164,
+    "categoria": "Dificil",
+    "palavra": "Paciência",
+    "dica": "Esperar sem perder a calma"
+  },
+  {
+    "id": 165,
+    "categoria": "Dificil",
+    "palavra": "Coragem",
+    "dica": "Enfrentar o medo"
+  },
+  {
+    "id": 166,
+    "categoria": "Dificil",
+    "palavra": "Confusão",
+    "dica": "Não entender nada"
+  },
+  {
+    "id": 167,
+    "categoria": "Dificil",
+    "palavra": "Orgulho",
+    "dica": "Peito estufado de felicidade"
+  },
+  {
+    "id": 168,
+    "categoria": "Dificil",
+    "palavra": "Ciúme",
+    "dica": "Olhar de lado desconfiado"
+  },
+  {
+    "id": 169,
+    "categoria": "Dificil",
+    "palavra": "Tédio",
+    "dica": "Olhar o relógio esperando passar"
+  },
+  {
+    "id": 170,
+    "categoria": "Dificil",
+    "palavra": "Surpresa",
+    "dica": "Sustinho bom e olhos arregalados"
+  },
+  {
+    "id": 171,
+    "categoria": "Dificil",
+    "palavra": "Equilíbrio",
+    "dica": "Não cair para nenhum lado"
+  },
+  {
+    "id": 172,
+    "categoria": "Dificil",
+    "palavra": "Liberdade",
+    "dica": "Braços abertos sem amarras"
+  },
+  {
+    "id": 173,
+    "categoria": "Dificil",
+    "palavra": "Segredo",
+    "dica": "Não contar para ninguém"
+  },
+  {
+    "id": 174,
+    "categoria": "Dificil",
+    "palavra": "Destino",
+    "dica": "O caminho que a vida leva"
+  },
+  {
+    "id": 175,
+    "categoria": "Dificil",
+    "palavra": "Infinito",
+    "dica": "Nunca acaba"
+  },
+  {
+    "id": 176,
+    "categoria": "Dificil",
+    "palavra": "Sombra",
+    "dica": "Acompanha você no sol"
+  },
+  {
+    "id": 177,
+    "categoria": "Dificil",
+    "palavra": "Eco",
+    "dica": "A voz que volta"
+  },
+  {
+    "id": 178,
+    "categoria": "Dificil",
+    "palavra": "Espelho mágico",
+    "dica": "Reflexo que faz diferente"
+  },
+  {
+    "id": 179,
+    "categoria": "Dificil",
+    "palavra": "Tempo perdido",
+    "dica": "Relógio rodando rápido demais"
+  },
+  {
+    "id": 180,
+    "categoria": "Dificil",
+    "palavra": "Déjà vu",
+    "dica": "Parece que já vivi isso"
+  },
+  {
+    "id": 181,
+    "categoria": "Dificil",
+    "palavra": "Ansiedade",
+    "dica": "Pé batendo rápido esperando"
+  },
+  {
+    "id": 182,
+    "categoria": "Dificil",
+    "palavra": "Inspiração",
+    "dica": "Ideia brilhante na cabeça"
+  },
+  {
+    "id": 183,
+    "categoria": "Dificil",
+    "palavra": "Memória",
+    "dica": "Lembrar do passado"
+  },
+  {
+    "id": 184,
+    "categoria": "Dificil",
+    "palavra": "Imitação",
+    "dica": "Copiar o jeito de alguém"
+  },
+  {
+    "id": 185,
+    "categoria": "Dificil",
+    "palavra": "Invisível",
+    "dica": "Ninguém consegue ver"
+  },
+  {
+    "id": 186,
+    "categoria": "Dificil",
+    "palavra": "Câmera lenta",
+    "dica": "Tudo bem devagar"
+  },
+  {
+    "id": 187,
+    "categoria": "Dificil",
+    "palavra": "Congelado",
+    "dica": "Parar como estátua"
+  },
+  {
+    "id": 188,
+    "categoria": "Dificil",
+    "palavra": "Elétrico",
+    "dica": "Cheio de energia"
+  },
+  {
+    "id": 189,
+    "categoria": "Dificil",
+    "palavra": "Preguiça",
+    "dica": "Sem vontade de levantar"
+  },
+  {
+    "id": 190,
+    "categoria": "Dificil",
+    "palavra": "Nostalgia",
+    "dica": "Saudade boa do que passou"
+  },
+  {
+    "id": 191,
+    "categoria": "Dificil",
+    "palavra": "Curiosidade",
+    "dica": "Querer descobrir tudo"
+  },
+  {
+    "id": 192,
+    "categoria": "Dificil",
+    "palavra": "Desculpa",
+    "dica": "Pedir perdão com as mãos"
+  },
+  {
+    "id": 193,
+    "categoria": "Dificil",
+    "palavra": "Promessa",
+    "dica": "Mindinho enganchado"
+  },
+  {
+    "id": 194,
+    "categoria": "Dificil",
+    "palavra": "Vitória",
+    "dica": "Comemorar o primeiro lugar"
+  },
+  {
+    "id": 195,
+    "categoria": "Dificil",
+    "palavra": "Derrota",
+    "dica": "Ombros caídos depois do jogo"
+  },
+  {
+    "id": 196,
+    "categoria": "Dificil",
+    "palavra": "Dúvida",
+    "dica": "Coçar a cabeça pensando"
+  },
+  {
+    "id": 197,
+    "categoria": "Dificil",
+    "palavra": "Hipnose",
+    "dica": "Olhar girando sem piscar"
+  },
+  {
+    "id": 198,
+    "categoria": "Dificil",
+    "palavra": "Pesadelo",
+    "dica": "Acordar assustado do sono"
+  },
+  {
+    "id": 199,
+    "categoria": "Dificil",
+    "palavra": "Telepatia",
+    "dica": "Falar só com a mente"
+  },
+  {
+    "id": 200,
+    "categoria": "Dificil",
+    "palavra": "Viagem no tempo",
+    "dica": "Ir para o passado ou futuro"
+  }
 ]
