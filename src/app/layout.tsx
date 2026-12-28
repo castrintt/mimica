@@ -30,22 +30,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <html lang="pt-BR" className={className}>
-      <body className="flex flex-col h-full">
-        <div className="flex-1 flex flex-col overflow-hidden">
+      <body className="flex flex-col min-h-dvh">
+        <div className="flex-1 flex flex-col">
           <header className="sticky top-0 bg-surface border-b outline-strong">
             <nav className="container mx-auto px-4 py-2 flex justify-between items-center">
               <a href="/" className="text-xl font-display">
                 Mímica!
               </a>
-              <button
-                className="bg-primary text-white py-1 px-3 rounded-lg hover:bg-primary-shadow transition"
-              >
-                Criar Sala
-              </button>
             </nav>
           </header>
 
-          <main className="flex-1 container mx-auto px-4 py-8 flex-1">
+          <main className="flex-1 container mx-auto px-4 py-8">
             {children}
           </main>
 

@@ -1,4 +1,4 @@
-import type { RoomPhase } from './types';
+import type { Player } from './types';
 
 export enum GamePhase {
   LOBBY = 'LOBBY',
@@ -20,21 +20,80 @@ export const PHASE_ORDER: Record<GamePhase, number> = {
   [GamePhase.GAME_OVER]: 6,
 };
 
-export function isNextPhase(current: GamePhase, target: GamePhase): boolean {
-  return PHASE_ORDER[target] > PHASE_ORDER[current];
+// Enhanced transition validator
+export function isValidTransition(current: GamePhase, target: GamePhase): boolean {
+  // Always allow forward transitions
+  if (PHASE_ORDER[target] > PHASE_ORDER[current]) return true;
+  
+  // Allow round loop: ROUND_RESULT -> TURN_READY
+  if (current === GamePhase.ROUND_RESULT && target === GamePhase.TURN_READY) return true;
+  
+  // Allow GAME_OVER -> LOBBY reset
+  if (current === GamePhase.GAME_OVER && target === GamePhase.LOBBY) return true;
+  
+  return false;
 }
 
-export function isValidTransition(from: GamePhase, to: GamePhase): boolean {
-  return isNextPhase(from, to);
+// activePlayerId selector
+export function getActivePlayerId(turn_order: string[], current_turn_index: number): string | null {
+  if (!turn_order || current_turn_index < 0 || current_turn_index >= turn_order.length) return null;
+  return turn_order[current_turn_index];
 }
 
-// Simple state machine helpers
-export async function advancePhase(
-  currentPhase: GamePhase,
-  action: string,
-): Promise<void> {
-  // In a full implementation this would update room.phase based on action.
-  if (!isValidTransition(currentPhase, GamePhase.LOBBY)) {
-    console.log(`Não há transição de ${currentPhase} para ${action}`);
+// deterministic tie-breaker sorting for d20_roll
+// descending d20_roll, tie-break by joined_at ascending / player id
+export function sortD20Results(players: Player[]): Player[] {
+  return [...players].sort((a, b) => {
+    const ra = a.d20_roll ?? -1;
+    const rb = b.d20_roll ?? -1;
+    if (rb !== ra) return rb - ra; // descending roll value
+    // tie-break by joined_at ascending
+    const ja = new Date(a.joined_at).getTime();
+    const jb = new Date(b.joined_at).getTime();
+    if (jb !== ja) return ja - jb;
+    // final tie-break by player id
+    return String(a.id).localeCompare(String(b.id));
+  });
+}
+
+// resolve turn order from players, handling ties via auto-re-roll
+export function resolveD20Order(
+  players: Player[], 
+  maxReRollAttempts: number = 5
+): { turnOrder: string[]; reRollIds: string[]; resolved: boolean; resolvedPlayers: Player[] } {
+  let attempts = 0;
+  let currentPlayers = [...players];
+  
+  while (attempts < maxReRollAttempts) {
+    const withRolls = currentPlayers.filter(p => p.d20_roll != null);
+    const withoutRolls = currentPlayers.filter(p => p.d20_roll == null);
+    
+    // If anyone hasn't rolled, can't resolve yet
+    if (withoutRolls.length > 0) {
+      return { turnOrder: [], reRollIds: withoutRolls.map(p => p.id), resolved: false, resolvedPlayers: [] };
+    }
+    
+    const sorted = sortD20Results(currentPlayers);
+    const topRoll = sorted[0].d20_roll!;
+    const tied = sorted.filter(p => p.d20_roll === topRoll);
+    
+    if (tied.length === 1) {
+      // No tie — resolved
+      return { turnOrder: sorted.map(p => p.id), reRollIds: [], resolved: true, resolvedPlayers: currentPlayers };
+    }
+    
+    // Tie at top — re-roll tied players
+    attempts++;
+    const reRollIds = tied.map(p => p.id);
+    // Generate new random rolls for tied players
+    currentPlayers = currentPlayers.map(p =>
+      reRollIds.includes(p.id) 
+        ? { ...p, d20_roll: Math.floor(Math.random() * 20) + 1 }
+        : p
+    );
   }
+  
+  // Fallback after max attempts — use deterministic sort
+  const sorted = sortD20Results(currentPlayers);
+  return { turnOrder: sorted.map(p => p.id), reRollIds: [], resolved: true, resolvedPlayers: sorted };
 }

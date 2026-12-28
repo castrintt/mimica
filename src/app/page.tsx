@@ -34,11 +34,9 @@ export default function Home() {
     setToast(message);
     clearTimeout(toastTimeout);
     const id = setTimeout(() => setToast(null), 2500);
-    // store id for cleanup? Simple approach is fine.
     void id;
   };
 
-  // Home step: only 2 options
   if (step === 'home') {
     return (
       <main className="flex-1 p-8 flex flex-col items-center gap-4">
@@ -48,13 +46,13 @@ export default function Home() {
             onClick={() => setStep('create')}
             className="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
           >
-            Criar Lobby
+            Criar Sala
           </button>
           <button
             onClick={() => setStep('join')}
             className="w-full bg-surface-elevated text-on-surface py-3 rounded-lg hover:bg-primary hover:text-white transition border-b-4 border-outline"
           >
-            Entrar em um Lobby existente
+            Entrar em uma Sala existente
           </button>
         </div>
         {toast && <div className="text-center text-sm text-red-600">{toast}</div>}
@@ -66,7 +64,7 @@ export default function Home() {
   if (step === 'create') {
     return (
       <main className="flex-1 p-8">
-        <h1 className="text-xl font-display mb-4">Criar Lobby</h1>
+        <h1 className="text-xl font-display mb-4">Criar Sala</h1>
         <div className="space-y-4 max-w-sm">
           <div>
             <label className="block text-sm font-medium text-on-surface mb-1">Nome da sala (opcional, máx. 20 caracteres)</label>
@@ -123,7 +121,7 @@ export default function Home() {
             }}
             className="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
           >
-            Criar Lobby
+            Criar Sala
           </button>
         </div>
         <Link href="/" className="mt-4 inline-block text-sm text-on-surface-muted">Voltar</Link>
@@ -135,7 +133,7 @@ export default function Home() {
   if (step === 'join') {
     return (
       <main className="flex-1 p-8">
-        <h1 className="text-xl font-display mb-4">Entrar em um Lobby</h1>
+        <h1 className="text-xl font-display mb-4">Entrar em uma Sala</h1>
         <div className="space-y-4 max-w-sm">
           <div>
             <label className="block text-sm font-medium text-on-surface mb-1">Código da sala (4 caracteres, sem O/0/I/1)</label>

@@ -2,12 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { QRCodeSVG } from 'qrcode.react';
-import { Menu, X, CopyIcon, Share2 } from 'lucide-react';
 import supabase from '@/lib/supabase';
-import type { Room, Player, RoomMode } from '@/lib/types';
+import { Menu, X, CopyIcon, Share2 } from 'lucide-react';
+import type { Room, Player, RoomMode, RoomCategory } from '@/lib/types';
 import { avatars } from '@/data/avatars';
-import { GamePhase, isValidTransition } from '@/lib/fsm';
+import { getPlayerId } from '@/lib/player';
+import {
+  GamePhase,
+  isValidTransition,
+  getActivePlayerId,
+  resolveD20Order,
+} from '@/lib/fsm';
+import { D20Die } from '@/components/D20Die';
+import { CategoryDice, CATEGORY_FACES } from '@/components/CategoryDice';
+import cardsData from '@/data/cards.json';
+
+interface CardData {
+  id: number;
+  categoria: string;
+  palavra: string;
+  dica: string;
+}
+const cards = cardsData as CardData[];
 
 export default function SalaPage({ params }: { params: { code: string } }) {
   const code = params.code;
@@ -19,34 +35,64 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const [urlModalOpen, setUrlModalOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  const playerId = getPlayerId();
   const showToast = (message: string) => {
     setToast(message);
     setTimeout(() => setToast(null), 2500);
   };
 
+  // Local UI animation states
+  const [rollRolling, setRollRolling] = useState(false);
+  const [categoryRolling, setCategoryRolling] = useState(false);
+  const [categoryPreview, setCategoryPreview] = useState<RoomCategory | null>(null);
+  const [livreChoiceOpen, setLivreChoiceOpen] = useState(false);
+  const [livreChoice, setLivreChoice] = useState<RoomCategory | null>(null);
+
   useEffect(() => {
     let channel: any;
 
     const load = async () => {
-      const { data: roomData, error: roomError } = await supabase.from('rooms').select('*').eq('code', code).single();
+      const { data: roomData, error: roomError } = await supabase
+        .from('rooms')
+        .select('*')
+        .eq('code', code)
+        .single();
       if (roomError || !roomData) {
         setError('Sala não encontrada.');
         return;
       }
       setRoom(roomData);
-      const playerId = localStorage.getItem('playerId') || crypto.randomUUID();
       setIsHost(playerId === roomData.host_id);
+
+      const { data: playersData, error: playersError } = await supabase
+        .from('players')
+        .select('*')
+        .eq('room_code', code);
+      if (!playersError) setPlayers(playersData || []);
     };
 
     load();
 
-    channel = supabase.channel(`players-${code}`);
+    channel = supabase.channel(`sala-${code}`);
     channel
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'rooms', filter: `code=eq.${code}` },
+        (payload: { new?: Room }) => {
+          if (payload.new) {
+            setRoom(payload.new);
+            setIsHost(playerId === payload.new.host_id);
+          }
+        },
+      )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'players', filter: `room_code=eq.${code}` },
         async () => {
-          const { data, error } = await supabase.from('players').select('*').eq('room_code', code);
+          const { data, error } = await supabase
+            .from('players')
+            .select('*')
+            .eq('room_code', code);
           if (!error) setPlayers(data || []);
         },
       )
@@ -55,7 +101,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     return () => {
       channel && supabase.removeChannel(channel);
     };
-  }, [code]);
+  }, [code, playerId]);
 
   if (!room) {
     return (
@@ -66,24 +112,412 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     );
   }
 
-  const roomLink = typeof location !== 'undefined' ? `${location.origin}/sala/${code}` : '';
-
   const startGame = async () => {
     if (!isHost || !isValidTransition(room.phase as GamePhase, GamePhase.ROLL_D20)) return;
-    const { error } = await supabase.from('rooms').update({ phase: GamePhase.ROLL_D20 }).eq('code', code);
+    const { error } = await supabase
+      .from('rooms')
+      .update({ phase: GamePhase.ROLL_D20 })
+      .eq('code', code);
+    if (error) setError(error.message);
+  };
+
+  const handleD20Roll = async (player: Player) => {
+    if (player.d20_roll != null) return;
+    const roll = Math.floor(Math.random() * 20) + 1;
+    await supabase
+      .from('players')
+      .update({ d20_roll: roll })
+      .eq('id', player.id);
+    setPlayers(prev =>
+      prev.map(p => (p.id === player.id ? { ...p, d20_roll: roll } : p)),
+    );
+  };
+
+  const resolveTurnOrder = async () => {
+    if (!isHost) return;
+    const { turnOrder, reRollIds, resolved } = resolveD20Order(players);
+
+    if (!resolved) {
+      const reRollPromises = reRollIds.map(id => {
+        const player = players.find((p) => p.id === id);
+        if (player) {
+          const roll = Math.floor(Math.random() * 20) + 1;
+          return supabase
+            .from('players')
+            .update({ d20_roll: roll })
+            .eq('id', id);
+        }
+        return Promise.resolve();
+      });
+      await Promise.all(reRollPromises);
+      const refreshedPlayers = await supabase
+        .from('players')
+        .select('*')
+        .eq('room_code', code);
+      setPlayers(refreshedPlayers.data || []);
+      return;
+    }
+
+    await supabase
+      .from('rooms')
+      .update({
+        turn_order: turnOrder,
+        current_turn_index: 0,
+        phase: GamePhase.TURN_READY,
+      })
+      .eq('code', code);
+
+    setRoom(prev => (prev ? { ...prev, turn_order: turnOrder, current_turn_index: 0, phase: GamePhase.TURN_READY } : prev));
+    setPlayers(players.map(p => (turnOrder.includes(p.id) ? { ...p, d20_roll: p.d20_roll ?? 0 } : p)));
+  };
+
+  const handleCategorySelect = async (category: RoomCategory | null) => {
+    if (!category) return;
+    const selectedCategory = category === 'Livre' ? 'Pessoa' : category;
+    await supabase
+      .from('rooms')
+      .update({ current_category: selectedCategory })
+      .eq('code', code);
+    setCategoryPreview(selectedCategory);
+  };
+
+  const handleCategoryRoll = async () => {
+    if (!room || !isHost) return;
+    setCategoryRolling(true);
+    const categories = CATEGORY_FACES;
+    const randomIndex = Math.floor(Math.random() * categories.length);
+    const selectedCategory = categories[randomIndex];
+    await supabase
+      .from('rooms')
+      .update({ current_category: selectedCategory })
+      .eq('code', code);
+    setRoom(prev => (prev ? { ...prev, current_category: selectedCategory } : prev));
+    setCategoryPreview(selectedCategory);
+    setCategoryRolling(false);
+  };
+
+  const handleStartTurn = async () => {
+    if (!isHost || !isValidTransition(room.phase as GamePhase, GamePhase.ROLL_CATEGORY)) return;
+    const { error } = await supabase
+      .from('rooms')
+      .update({ phase: GamePhase.ROLL_CATEGORY })
+      .eq('code', code);
     if (error) {
       setError(error.message);
+      return;
     }
+    setRoom(prev => (prev ? { ...prev, phase: GamePhase.ROLL_CATEGORY } : prev));
   };
 
-  const changeMode = async (mode: RoomMode) => {
-    const { error } = await supabase.from('rooms').update({ mode }).eq('code', code);
-    if (!error) setRoom(prev => (prev ? { ...prev, mode } : prev));
+  const handleAssignTeam = async (targetPlayerId: string, team: 'A' | 'B') => {
+    if (!isHost) return;
+    const { error } = await supabase
+      .from('players')
+      .update({ team })
+      .eq('id', targetPlayerId);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setPlayers(prev => prev.map(p => (p.id === targetPlayerId ? { ...p, team } : p)));
   };
 
-  const changeTimer = async (seconds: number) => {
-    const { error } = await supabase.from('rooms').update({ timer_duration_sec: seconds }).eq('code', code);
-    if (!error) setRoom(prev => (prev ? { ...prev, timer_duration_sec: seconds } : prev));
+  const handleTimerEnd = () => {
+    // Timer countdown handled by MIME_ACTIVE / ROUND_RESULT flow
+  };
+
+  const handleRoundResult = async () => {
+    // Update scores, next round or game over logic
+    console.log('Round result');
+  };
+
+  const handleGameOverReset = async () => {
+    await supabase
+      .from('rooms')
+      .update({ phase: GamePhase.LOBBY })
+      .eq('code', code);
+  };
+
+  const activePlayerIdFromFsm = getActivePlayerId(room.turn_order, room.current_turn_index);
+  const activePlayer = players.find(p => p.id === activePlayerIdFromFsm) || null;
+
+  const activePlayerId = activePlayer?.id || playerId;
+
+  const renderPlayerList = () => (
+    <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+      <h2 className="text-lg font-bold mb-2">Jogadores</h2>
+      <ul className="grid grid-cols-1 gap-3">
+        {players.map(player => (
+          <li key={player.id} className="flex items-center gap-4 p-2 rounded-lg border outline">
+            <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center overflow-hidden relative">
+              {(() => {
+                const avatarKey = Number(player.avatar ?? 0);
+                const avatarSvg = avatars.find(a => a.key === avatarKey)?.svg;
+                return avatarSvg ? (
+                  <span dangerouslySetInnerHTML={{ __html: avatarSvg }} />
+                ) : null;
+              })()}
+            </div>
+            <div className="flex-1">
+              <div className="text-sm font-semibold">{player.name}</div>
+              <div className="text-xs text-on-surface-muted">
+                {player.team ? `Equipe ${player.team}` : 'SOLO'} · Score {player.score}
+              </div>
+            </div>
+            {isHost && player.id !== room.host_id && room.mode === 'TEAMS' && (
+              <div className="flex items-center gap-2">
+                <button
+                  className={`text-xs px-2 py-1 rounded border ${
+                    player.team === 'A' ? 'bg-primary text-white' : 'bg-surface border outline'
+                  }`}
+                  onClick={() => handleAssignTeam(player.id, 'A')}
+                >
+                  A
+                </button>
+                <button
+                  className={`text-xs px-2 py-1 rounded border ${
+                    player.team === 'B' ? 'bg-secondary text-white' : 'bg-surface border outline'
+                  }`}
+                  onClick={() => handleAssignTeam(player.id, 'B')}
+                >
+                  B
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
+  const renderActivePlayerHighlight = () => {
+    if (!activePlayer) return null;
+    return (
+      <div className="bg-surface-elevated border outline-strong rounded-lg shadow-lg p-4 mb-4">
+        <h2 className="text-lg font-bold mb-2">Turno Atual</h2>
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
+            {(() => {
+              const avatarKey = Number(activePlayer.avatar ?? 0);
+              const avatarSvg = avatars.find(a => a.key === avatarKey)?.svg;
+              return avatarSvg ? (
+                <span dangerouslySetInnerHTML={{ __html: avatarSvg }} />
+              ) : null;
+            })()}
+          </div>
+          <div className="flex-1">
+            <div className="text-xl font-bold">{activePlayer.name}</div>
+            <div className="text-xs text-on-surface-muted">
+              {activePlayer.team ? `Equipe ${activePlayer.team}` : 'SOLO'} · Score {activePlayer.score}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderD20Phase = () => {
+    return (
+      <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+        <h2 className="text-lg font-bold mb-2">Rolar d20</h2>
+        <div className="grid grid-cols-2 gap-4">
+          {players.map(player => (
+            <div key={player.id} className="flex items-center gap-3">
+              <D20Die value={player.d20_roll} isRolling={false} layoutId={`d20-die-${player.id}`} />
+              <button
+                onClick={() => handleD20Roll(player)}
+                className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300"
+              >
+                Rolar d20
+              </button>
+            </div>
+          ))}
+        </div>
+        {players.every(p => p.d20_roll != null) && (
+          <button
+            onClick={resolveTurnOrder}
+            disabled={!isHost}
+            className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+              isHost
+                ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
+                : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
+            }`}
+          >
+            Definir Ordem e Começar
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const renderCategoryPhase = () => {
+    return (
+      <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+        <h2 className="text-lg font-bold mb-2">Rolar Categoria</h2>
+        <div className="flex items-center gap-4 mb-4">
+          <CategoryDice isRolling={categoryRolling} currentCategory={categoryPreview} layoutId="category-dice" />
+        </div>
+        <div className="text-center text-lg font-bold">
+          {categoryPreview ? `Categoria atual: ${categoryPreview}` : 'Aguardando...'}
+        </div>
+        {players.every(p => p.d20_roll != null) && (
+          <button
+            onClick={handleCategoryRoll}
+            disabled={!isHost}
+            className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+              isHost
+                ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
+                : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
+            }`}
+          >
+            Rolar Dado
+          </button>
+        )}
+        {players.every(p => p.d20_roll != null) && !categoryPreview && (
+          <div className="text-center text-gray-500 py-4">
+            {activePlayer ? `${activePlayer.name} sortear a categoria...` : 'Aguardando...'}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderMIMEActive = () => {
+    return (
+      <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+        <h2 className="text-lg font-bold mb-2">Mímico Ativo</h2>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center overflow-hidden">
+            {(() => {
+              const avatarKey = Number(activePlayer?.avatar ?? 0);
+              const avatarSvg = avatars.find(a => a.key === avatarKey)?.svg;
+              return avatarSvg ? (
+                <span dangerouslySetInnerHTML={{ __html: avatarSvg }} />
+              ) : null;
+            })()}
+          </div>
+          <div className="flex-1">
+            <div className="text-xl font-bold">{activePlayer?.name}</div>
+            <div className="text-xs text-on-surface-muted">
+              {room.current_category ? `Categoria: ${room.current_category}` : 'Categoria vazia'}
+            </div>
+          </div>
+        </div>
+        <div className="text-center text-gray-500 py-4">
+          {categoryPreview ? `Categoria: ${categoryPreview}` : 'Aguardando...'}
+        </div>
+      </div>
+    );
+  };
+
+  const renderPhase = () => {
+    switch (room.phase) {
+      case GamePhase.LOBBY:
+        return (
+          <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+            <h2 className="text-lg font-bold mb-2">Sala</h2>
+            {players.length > 0 ? renderPlayerList() : (
+              <div className="text-center text-on-surface-muted py-4">Nenhum jogador ainda.</div>
+            )}
+            {isHost && (
+              <div className="mt-4">
+                <button
+                  onClick={startGame}
+                  className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+                    isHost
+                      ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
+                      : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
+                  }`}
+                >
+                  Iniciar Jogo
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      
+      case GamePhase.ROLL_D20:
+        return renderD20Phase();
+      
+      case GamePhase.TURN_READY:
+        return (
+          <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+            {renderActivePlayerHighlight()}
+            <div className="mt-4">
+              <button
+                onClick={handleStartTurn}
+                disabled={!isHost}
+                className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+                  isHost
+                    ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
+                    : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
+                }`}
+              >
+                {activePlayer ? `Começar Turno (${activePlayer.name})` : 'Começar Turno'}
+              </button>
+            </div>
+          </div>
+        );
+      
+      case GamePhase.ROLL_CATEGORY:
+        return renderCategoryPhase();
+      
+      case GamePhase.MIME_ACTIVE:
+        return renderMIMEActive();
+      
+      case GamePhase.ROUND_RESULT:
+        return (
+          <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+            <h2 className="text-lg font-bold mb-2">Resultado da Rodada</h2>
+            <div className="text-center text-lg font-bold">
+              {room.current_category ? `Categoria: ${room.current_category}` : 'Categoria não definida'}
+            </div>
+            <div className="text-center text-gray-500 py-4">
+              {room.current_card_id ? `Carta: ${room.current_card_id}` : 'Carta não definida'}
+            </div>
+            <div className="text-center text-gray-500 py-4">
+              {room.phase === GamePhase.ROUND_RESULT ? 'Próxima rodada...' : 'Fim de jogo.'}
+            </div>
+            {isHost && (
+              <button
+                onClick={handleRoundResult}
+                className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+                  isHost
+                    ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
+                    : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
+                }`}
+              >
+                Próxima Rodada
+              </button>
+            )}
+          </div>
+        );
+      
+      case GamePhase.GAME_OVER:
+        return (
+          <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
+            <h2 className="text-lg font-bold mb-2">Fim de Jogo</h2>
+            <div className="text-center text-xl font-bold">
+              Pódio: Top 3 Pontuações
+            </div>
+            <div className="text-center text-gray-500 py-4">
+              <button
+                onClick={handleGameOverReset}
+                className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
+                  isHost
+                    ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
+                    : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
+                }`}
+              >
+                Jogar novamente
+              </button>
+            </div>
+          </div>
+        );
+      
+      default:
+        return null;
+    }
   };
 
   return (
@@ -117,139 +551,39 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       )}
 
       {error && <div className="bg-red-100 border border-red-200 text-red-800 rounded-lg p-3 mb-4 text-sm">{error}</div>}
-
       {toast && <div className="bg-green-100 border border-green-200 text-green-800 rounded-lg p-3 mb-4 text-sm">{toast}</div>}
 
-      <section className="flex flex-col gap-4 mb-6">
-        <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
-          <h2 className="text-lg font-bold mb-2">Jogadores</h2>
-          <ul className="grid grid-cols-1 gap-3">
-            {players.length > 0 ? (
-              players.map(p => (
-                <li key={p.id} className="flex items-center gap-4 p-2 rounded-lg border outline">
-                  <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center overflow-hidden relative">
-                    {(() => {
-                      const avatarKey = Number(p.avatar ?? 0);
-                      const avatarSvg = avatars.find(a => a.key === avatarKey)?.svg;
-                      return avatarSvg ? (
-                        <span dangerouslySetInnerHTML={{ __html: avatarSvg }} />
-                      ) : null;
-                    })()}
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold">{p.name}</div>
-                    <div className="text-xs text-on-surface-muted">
-                      {p.team ? `Equipe ${p.team}` : 'SOLO'} · Score {p.score}
-                    </div>
-                  </div>
-                  {isHost && p.id !== room.host_id && room.mode === 'TEAMS' && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        className={`text-xs px-2 py-1 rounded border ${
-                          p.team === 'A' ? 'bg-primary text-white' : 'bg-surface border outline'
-                        }`}
-                        onClick={() => {}}
-                      >
-                        A
-                      </button>
-                      <button
-                        className={`text-xs px-2 py-1 rounded border ${
-                          p.team === 'B' ? 'bg-secondary text-white' : 'bg-surface border outline'
-                        }`}
-                        onClick={() => {}}
-                      >
-                        B
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))
-            ) : (
-              <li className="text-center text-on-surface-muted py-4">Nenhum jogador ainda.</li>
-            )}
-          </ul>
-        </div>
-
-        <div className="bg-surface-elevated border outline-strong rounded-card p-4 shadow-card">
-          <h2 className="text-lg font-bold mb-2">Ações do Host</h2>
-          <div className="grid grid-cols-2 gap-4 mb-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Modo</label>
-              <select
-                value={room.mode || 'SOLO'}
-                onChange={e => changeMode(e.target.value as RoomMode)}
-                disabled={!isHost}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary"
-              >
-                <option value="SOLO">SOLO</option>
-                <option value="TEAMS">TEAMS</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Timer</label>
-              <select
-                value={room.timer_duration_sec || 60}
-                onChange={e => changeTimer(Number(e.target.value))}
-                disabled={!isHost}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary"
-              >
-                <option value={60}>60s</option>
-                <option value={90}>90s</option>
-              </select>
-            </div>
-          </div>
-          <button
-            onClick={startGame}
-            disabled={!isHost}
-            className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
-              isHost
-                ? 'bg-primary hover:bg-primary-shadow border-primary-shadow'
-                : 'bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300'
-            }`}
-          >
-            {isHost ? 'Iniciar Jogo' : 'Iniciar Jogo (apenas o host)'}
-          </button>
-        </div>
-      </section>
-
       {urlModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-surface-elevated border outline-strong rounded-card p-6 max-w-sm w-full relative">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-surface-elevated border outline-strong rounded-card p-6 max-w-sm w-full shadow-lg space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">URL da Sala</h2>
+              <button
+                onClick={() => setUrlModalOpen(false)}
+                className="p-1 rounded hover:bg-surface-container"
+                aria-label="Fechar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-sm font-mono break-all bg-surface p-2 rounded border outline">
+              {typeof window !== 'undefined' ? `${window.location.origin}/sala/${code}` : `/sala/${code}`}
+            </p>
             <button
-              onClick={() => setUrlModalOpen(false)}
-              className="absolute top-2 right-2 p-2 rounded-lg hover:bg-surface-container"
-              aria-label="Fechar"
+              onClick={() => {
+                const url = typeof window !== 'undefined' ? `${window.location.origin}/sala/${code}` : `/sala/${code}`;
+                navigator.clipboard.writeText(url);
+                showToast('URL copiada!');
+              }}
+              className="w-full flex items-center justify-center gap-2 bg-primary text-white py-2 rounded-lg font-bold hover:bg-primary-shadow transition"
             >
-              <X className="w-5 h-5" />
+              <CopyIcon className="w-4 h-4" /> Copiar URL
             </button>
-            <h2 className="text-lg font-bold mb-2">URL da sala</h2>
-            <div className="flex justify-center mb-4">
-              <QRCodeSVG value={roomLink} size={180} />
-            </div>
-            <div className="text-center text-3xl font-mono font-bold mb-4">{code}</div>
-            <div className="flex flex-col gap-2">
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(roomLink);
-                  showToast('URL copiada para a área de transferência');
-                }}
-                className="w-full bg-secondary text-white py-3 rounded-lg hover:bg-secondary-shadow transition border-b-4 border-secondary-shadow"
-              >
-                <CopyIcon className="w-4 h-4 inline-block mr-2" /> Copiar URL da sala
-              </button>
-              <button
-                onClick={() => {
-                  setUrlModalOpen(false);
-                  window.location.href = roomLink;
-                }}
-                className="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
-              >
-                Ir para sala
-              </button>
-            </div>
           </div>
         </div>
       )}
+
+      {renderPhase()}
     </main>
   );
 }
