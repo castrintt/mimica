@@ -1,0 +1,18 @@
+export const avatars = [
+  { key: 0, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="var(--primary)" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 1, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="var(--secondary)" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 2, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#7C3AED" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 3, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#ED8936" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 4, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#F472B6" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 5, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#A78BFA" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 6, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#FBBF24" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 7, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#34D399" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 8, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#6366F1" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 9, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#818CF8" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 10, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#EC4899" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 11, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#F472B6" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 12, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#14B8A6" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 13, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#06B6D4" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 14, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#84CC16" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+  { key: 15, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#FB923C" class="rounded-full"><circle cx="20" cy="20" r="18"/></svg>' },
+];
