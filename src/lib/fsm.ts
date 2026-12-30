@@ -97,3 +97,63 @@ export function resolveD20Order(
   const sorted = sortD20Results(currentPlayers);
   return { turnOrder: sorted.map(p => p.id), reRollIds: [], resolved: true, resolvedPlayers: sorted };
 }
+
+// TEAMS mode (stage 1): compare team leaders' d20_roll, re-rolling on tie until resolved
+export function resolveLeadersWinner(
+  leaderA: Player,
+  leaderB: Player
+): { winnerTeam: 'A' | 'B'; tied: boolean; rolls: Record<string, number> } {
+  let rollA = leaderA.d20_roll ?? Math.floor(Math.random() * 20) + 1;
+  let rollB = leaderB.d20_roll ?? Math.floor(Math.random() * 20) + 1;
+  let tied = false;
+
+  while (rollA === rollB) {
+    tied = true;
+    rollA = Math.floor(Math.random() * 20) + 1;
+    rollB = Math.floor(Math.random() * 20) + 1;
+  }
+
+  return {
+    winnerTeam: rollA > rollB ? 'A' : 'B',
+    tied,
+    rolls: {
+      [leaderA.id]: rollA,
+      [leaderB.id]: rollB,
+    },
+  };
+}
+
+// TEAMS mode (stage 2): sort each team internally via resolveD20Order, then interleave starting with firstTeam
+export function resolveTeamTurnOrder(
+  players: Player[],
+  firstTeam: 'A' | 'B'
+): { order: string[]; updatedRolls: Record<string, number> } {
+  const teamA = players.filter(p => p.team === 'A');
+  const teamB = players.filter(p => p.team === 'B');
+
+  const resA = teamA.length > 0 ? resolveD20Order(teamA) : { turnOrder: [], resolvedPlayers: [] };
+  const resB = teamB.length > 0 ? resolveD20Order(teamB) : { turnOrder: [], resolvedPlayers: [] };
+
+  const originalRolls = new Map<string, number | null>(
+    players.map(p => [p.id, p.d20_roll])
+  );
+  const updatedRolls: Record<string, number> = {};
+
+  for (const p of [...resA.resolvedPlayers, ...resB.resolvedPlayers]) {
+    if (p.d20_roll != null && p.d20_roll !== originalRolls.get(p.id)) {
+      updatedRolls[p.id] = p.d20_roll;
+    }
+  }
+
+  const firstOrder = firstTeam === 'A' ? resA.turnOrder : resB.turnOrder;
+  const secondOrder = firstTeam === 'A' ? resB.turnOrder : resA.turnOrder;
+
+  const order: string[] = [];
+  const maxLen = Math.max(firstOrder.length, secondOrder.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (i < firstOrder.length) order.push(firstOrder[i]);
+    if (i < secondOrder.length) order.push(secondOrder[i]);
+  }
+
+  return { order, updatedRolls };
+}

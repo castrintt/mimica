@@ -36,11 +36,11 @@ export function MimeCard({
           <div className="text-xs uppercase tracking-wider font-bold text-primary">
             {label}
           </div>
-          <div className="text-3xl font-display font-extrabold">
+          <div className="w-full px-2 text-2xl sm:text-3xl font-display font-extrabold text-center leading-tight whitespace-normal break-words text-balance">
             {word || "—"}
           </div>
           {hint && (
-            <div className="text-sm text-on-surface-muted">
+            <div className="w-full px-2 text-sm text-on-surface-muted text-center whitespace-normal break-words">
               Dica: {hint}
             </div>
           )}

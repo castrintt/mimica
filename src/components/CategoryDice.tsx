@@ -1,7 +1,12 @@
 'use client';
 
-import { motion } from 'motion/react';
-import type { RoomCategory } from '@/lib/types';
+import dynamic from 'next/dynamic';
+import type { DiceRollPhase, RoomCategory } from '@/lib/types';
+
+const ThreeDiceCanvas = dynamic(
+  () => import('./ThreeDiceCanvas').then((m) => m.ThreeDiceCanvas),
+  { ssr: false },
+);
 
 export const CATEGORY_FACES: RoomCategory[] = [
   'Pessoa',
@@ -9,6 +14,7 @@ export const CATEGORY_FACES: RoomCategory[] = [
   'Acao',
   'Lazer',
   'Dificil',
+  'Filme',
   'Livre',
 ];
 
@@ -18,7 +24,8 @@ export const CATEGORY_LETTERS: Record<RoomCategory, string> = {
   Acao: 'A',
   Lazer: 'L',
   Dificil: 'D',
-  Livre: '*',
+  Filme: 'F',
+  Livre: 'V',
 };
 
 export const CATEGORY_COLORS: Record<RoomCategory, string> = {
@@ -26,8 +33,9 @@ export const CATEGORY_COLORS: Record<RoomCategory, string> = {
   Objeto: '#3B82F6',
   Acao: '#10B981',
   Lazer: '#F59E0B',
-  Dificil: '#8B5CF6',
-  Livre: '#6366F1',
+  Dificil: '#EC4899',
+  Filme: '#06B6D4',
+  Livre: '#8B5CF6',
 };
 
 export const CATEGORY_LABELS: Record<RoomCategory, string> = {
@@ -36,42 +44,55 @@ export const CATEGORY_LABELS: Record<RoomCategory, string> = {
   Acao: 'Ação',
   Lazer: 'Lazer',
   Dificil: 'Difícil',
+  Filme: 'Filme',
   Livre: 'Livre',
 };
 
-interface CategoryDiceProps {
-  isRolling?: boolean;
+export interface CategoryDiceProps {
+  rollId?: string | null;
+  startedAt?: number | null;
+  phase: DiceRollPhase;
   currentCategory?: RoomCategory | null;
+  onAnimationComplete?: (rollId: string, targetValue: RoomCategory) => void;
   layoutId?: string;
 }
 
 /**
- * Animated category dice (motion spring/flip physics) with the 6 faces:
- * Pessoa, Objeto, Ação, Lazer, Difícil, Livre.
+ * Real 3D 6-sided category cube powered by Three.js + cannon-es physics.
  */
 export function CategoryDice({
-  isRolling = false,
-  currentCategory,
-  layoutId = 'category-dice',
+  rollId = null,
+  startedAt = null,
+  phase,
+  currentCategory = null,
+  onAnimationComplete,
 }: CategoryDiceProps) {
+  let ariaLabel = 'Dado de categoria pronto para rolar';
+  if (phase === 'rolling') {
+    ariaLabel = 'Dado de categoria girando...';
+  } else if (phase === 'revealed' && currentCategory) {
+    ariaLabel = `Categoria: ${CATEGORY_LABELS[currentCategory]}`;
+  }
+
   return (
-    <motion.div
-      layoutId={layoutId}
-      className="w-24 h-24 rounded-full flex items-center justify-center bg-white shadow-sm"
-      animate={{ rotate: isRolling ? 720 : 0, scale: isRolling ? 1.25 : 1 }}
-      transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-      whileHover={{ rotate: 90 }}
+    <div
+      className="flex items-center justify-center w-48 h-48 select-none"
+      role="img"
+      aria-label={ariaLabel}
     >
-      {currentCategory ? (
-        <span
-          className="rounded-full px-4 py-2 font-bold"
-          style={{ backgroundColor: CATEGORY_COLORS[currentCategory], color: '#fff' }}
-        >
-          {CATEGORY_LETTERS[currentCategory]}
-        </span>
-      ) : (
-        <span className="text-on-surface-muted">?</span>
-      )}
-    </motion.div>
+      <ThreeDiceCanvas
+        kind="category"
+        rollId={rollId}
+        startedAt={startedAt}
+        phase={phase}
+        category={currentCategory}
+        size={184}
+        onAnimationComplete={
+          onAnimationComplete
+            ? (id, target) => onAnimationComplete(id, target as RoomCategory)
+            : undefined
+        }
+      />
+    </div>
   );
 }
