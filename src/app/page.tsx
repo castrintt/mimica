@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createRoom, joinRoom } from '@/lib/room';
-import { avatars } from '@/data/avatars';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { QRCodeSVG } from 'qrcode.react';
 
 type Step = 'home' | 'create' | 'join' | 'created';
@@ -17,6 +16,8 @@ export default function Home() {
   const [roomName, setRoomName] = useState('');
   const [playerName, setPlayerName] = useState('');
   const [avatarIndex, setAvatarIndex] = useState(0);
+  const [deviceMode, setDeviceMode] = useState<'multi' | 'single'>('multi');
+  const [mode, setMode] = useState<'SOLO' | 'TEAMS'>('SOLO');
 
   // join step
   const [joinCode, setJoinCode] = useState('');
@@ -28,78 +29,213 @@ export default function Home() {
 
   // toast
   const [toast, setToast] = useState<string | null>(null);
-  const toastTimeout = setTimeout(() => setToast(null), 2500);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = (message: string) => {
+  const showToast = useCallback((message: string) => {
     setToast(message);
-    clearTimeout(toastTimeout);
-    const id = setTimeout(() => setToast(null), 2500);
-    void id;
-  };
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2500);
+  }, []);
+
+  const resetToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
+  const resetCreateForm = useCallback(() => {
+    setRoomName('');
+    setPlayerName('');
+    setAvatarIndex(0);
+    setDeviceMode('multi');
+    setMode('SOLO');
+    resetToast();
+  }, [resetToast]);
+
+  const resetJoinForm = useCallback(() => {
+    setJoinCode('');
+    setJoinName('');
+    setJoinAvatarIndex(0);
+    resetToast();
+  }, [resetToast]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   if (step === 'home') {
     return (
-      <main className="flex-1 p-8 flex flex-col items-center gap-4">
-        <h1 className="text-2xl font-display">Mímica!</h1>
-        <div className="w-full max-w-sm space-y-3">
-          <button
-            onClick={() => setStep('create')}
-            className="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
-          >
-            Criar Sala
-          </button>
-          <button
-            onClick={() => setStep('join')}
-            className="w-full bg-surface-elevated text-on-surface py-3 rounded-lg hover:bg-primary hover:text-white transition border-b-4 border-outline"
-          >
-            Entrar em uma Sala existente
-          </button>
+      <div className="surface-enter flex-1 flex flex-col justify-between gap-gutter-lg py-gutter-sm">
+        <div className="flex-1 flex flex-col justify-center gap-gutter-lg">
+          {/* Playful Brand Logo */}
+          <div className="flex flex-col items-center text-center gap-gutter-sm">
+            <div className="flex items-center gap-gutter-xs" aria-hidden="true">
+              <span className="w-4 h-4 rounded-full bg-cat-pessoa inline-block" />
+              <span className="w-4 h-4 rounded-sm bg-cat-objeto inline-block rotate-12" />
+              <span className="w-4 h-4 rounded-full bg-cat-acao inline-block" />
+              <span className="w-4 h-4 rounded-sm bg-cat-lazer inline-block -rotate-12" />
+              <span className="w-4 h-4 rounded-full bg-cat-dificil inline-block" />
+            </div>
+            <h1 className="text-2xl font-display flex justify-center">
+              <img
+                src="/mimica-logo.png"
+                alt="Mímica!"
+                className="logo-playful h-40 sm:h-44 w-auto object-contain drop-shadow-sm"
+              />
+            </h1>
+            <p className="font-body text-body-md text-on-surface-muted text-pretty max-w-xs">
+              O clássico jogo de gestos sincronizado no celular de todo mundo.
+            </p>
+          </div>
+
+          {/* Main Action Card */}
+          <div className="w-full bg-surface-elevated text-on-surface-elevated rounded-card border-2 border-outline shadow-card p-gutter-lg flex flex-col gap-gutter-md">
+            <button
+              onClick={() => {
+                resetCreateForm();
+                setStep('create');
+              }}
+              className="state-change w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-b-4 border-primary-shadow hover:bg-primary-shadow active:translate-y-0.5 transition"
+            >
+              Criar Sala
+            </button>
+
+            <div className="flex items-center gap-gutter-md px-gutter-sm">
+              <div className="flex-1 h-0.5 bg-outline" />
+              <span className="font-label text-label-sm text-on-surface-muted uppercase">ou</span>
+              <div className="flex-1 h-0.5 bg-outline" />
+            </div>
+
+            <button
+              onClick={() => {
+                resetJoinForm();
+                setStep('join');
+              }}
+              className="state-change w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-elevated text-on-surface font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-2 border-outline-strong border-b-4 border-b-outline-strong hover:bg-surface-container active:translate-y-0.5 transition"
+            >
+              Entrar em uma Sala existente
+            </button>
+          </div>
+
+          {toast && <div className="text-center text-sm text-primary font-semibold">{toast}</div>}
         </div>
-        {toast && <div className="text-center text-sm text-red-600">{toast}</div>}
-      </main>
+
+        {/* Footer Category Legend */}
+        <div className="flex items-center justify-center gap-gutter-sm pt-gutter-sm" aria-hidden="true">
+          <span className="w-8 h-8 rounded-full bg-cat-pessoa-tint text-on-surface font-label text-label-sm flex items-center justify-center border border-outline">P</span>
+          <span className="w-8 h-8 rounded-full bg-cat-objeto-tint text-on-surface font-label text-label-sm flex items-center justify-center border border-outline">O</span>
+          <span className="w-8 h-8 rounded-full bg-cat-acao-tint text-on-surface font-label text-label-sm flex items-center justify-center border border-outline">A</span>
+          <span className="w-8 h-8 rounded-full bg-cat-lazer-tint text-on-surface font-label text-label-sm flex items-center justify-center border border-outline">L</span>
+          <span className="w-8 h-8 rounded-full bg-cat-dificil-tint text-on-surface font-label text-label-sm flex items-center justify-center border border-outline">D</span>
+        </div>
+      </div>
     );
   }
 
   // Create step
   if (step === 'create') {
     return (
-      <main className="flex-1 p-8">
-        <h1 className="text-xl font-display mb-4">Criar Sala</h1>
-        <div className="space-y-4 max-w-sm">
+      <main className="surface-enter flex-1 p-6 flex flex-col items-center">
+        <h1 className="title-playful text-3xl font-bold tracking-wide text-primary text-center mb-6">
+          Criar Sala
+        </h1>
+        <div className="space-y-4 w-full max-w-sm">
           <div>
-            <label className="block text-sm font-medium text-on-surface mb-1">Nome da sala (opcional, máx. 20 caracteres)</label>
+            <label className="block text-sm font-medium text-on-surface text-center mb-1">
+              Nome da sala
+            </label>
             <input
               type="text"
               value={roomName}
               onChange={e => setRoomName(e.target.value)}
               maxLength={20}
               placeholder="Ex.: Partido"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-on-surface mb-1">Nome do jogador (obrigatório)</label>
+            <label className="block text-sm font-medium text-on-surface text-center mb-1">
+              Nome do jogador <span className="text-primary font-bold">*</span>
+            </label>
             <input
               type="text"
               value={playerName}
               onChange={e => setPlayerName(e.target.value)}
               placeholder="Ex.: Ana"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-on-surface mb-1">Escolha um avatar</label>
-            <div className="grid grid-cols-4 gap-2">
-              {avatars.map(a => (
-                <button
-                  key={a.key}
-                  onClick={() => setAvatarIndex(a.key)}
-                  className={`p-1 rounded-lg border-2 ${avatarIndex === a.key ? 'border-primary' : 'border-outline'}`}
-                >
-                  <span dangerouslySetInnerHTML={{ __html: a.svg }} />
-                </button>
-              ))}
+            <label className="block text-sm font-medium text-on-surface text-center mb-1.5">
+              Como vão jogar?
+            </label>
+            <div className="flex items-center p-1 rounded-full bg-surface-container border border-outline">
+              <button
+                type="button"
+                aria-pressed={deviceMode === 'multi'}
+                onClick={() => setDeviceMode('multi')}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  deviceMode === 'multi'
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                Vários celulares
+              </button>
+              <button
+                type="button"
+                aria-pressed={deviceMode === 'single'}
+                onClick={() => setDeviceMode('single')}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  deviceMode === 'single'
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                1 celular
+              </button>
             </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-on-surface text-center mb-1.5">
+              Modo de jogo
+            </label>
+            <div className="flex items-center p-1 rounded-full bg-surface-container border border-outline">
+              <button
+                type="button"
+                aria-pressed={mode === 'SOLO'}
+                onClick={() => setMode('SOLO')}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  mode === 'SOLO'
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                Solo
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === 'TEAMS'}
+                onClick={() => setMode('TEAMS')}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  mode === 'TEAMS'
+                    ? 'bg-white text-primary shadow-sm'
+                    : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                Times
+              </button>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-on-surface text-center mb-2">
+              Escolha um avatar
+            </label>
+            <AvatarPicker selectedKey={avatarIndex} onChange={setAvatarIndex} />
           </div>
           <button
             onClick={async () => {
@@ -108,7 +244,10 @@ export default function Home() {
                 return;
               }
               try {
-                const result = await createRoom(playerName.trim(), avatarIndex, roomName.trim());
+                const result = await createRoom(playerName.trim(), avatarIndex, roomName.trim(), {
+                  device_mode: deviceMode,
+                  mode: mode,
+                });
                 if (result) {
                   setCreatedCode(result.code);
                   setStep('created');
@@ -119,12 +258,22 @@ export default function Home() {
                 showToast(e instanceof Error ? e.message : 'Erro ao criar sala');
               }
             }}
-            className="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
+            className="state-change w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
           >
             Criar Sala
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              resetCreateForm();
+              setStep('home');
+            }}
+            className="state-change w-full bg-secondary text-white font-semibold py-2.5 rounded-lg hover:bg-secondary-shadow transition border-b-4 border-secondary-shadow text-center"
+          >
+            Voltar
+          </button>
         </div>
-        <Link href="/" className="mt-4 inline-block text-sm text-on-surface-muted">Voltar</Link>
+        {toast && <div className="mt-4 text-center text-sm text-red-600">{toast}</div>}
       </main>
     );
   }
@@ -132,43 +281,41 @@ export default function Home() {
   // Join step
   if (step === 'join') {
     return (
-      <main className="flex-1 p-8">
-        <h1 className="text-xl font-display mb-4">Entrar em uma Sala</h1>
-        <div className="space-y-4 max-w-sm">
+      <main className="surface-enter flex-1 p-6 flex flex-col items-center">
+        <h1 className="title-playful text-3xl font-bold tracking-wide text-primary text-center mb-6">
+          Entrar em uma Sala
+        </h1>
+        <div className="space-y-4 w-full max-w-sm">
           <div>
-            <label className="block text-sm font-medium text-on-surface mb-1">Código da sala (4 caracteres, sem O/0/I/1)</label>
+            <label className="block text-sm font-medium text-on-surface text-center mb-1">
+              Código da sala <span className="text-primary font-bold">*</span>
+            </label>
             <input
               type="text"
               value={joinCode}
               onChange={e => setJoinCode(e.target.value.toUpperCase())}
               maxLength={4}
               placeholder="K7P2"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-on-surface mb-1">Nome do jogador (obrigatório)</label>
+            <label className="block text-sm font-medium text-on-surface text-center mb-1">
+              Nome do jogador <span className="text-primary font-bold">*</span>
+            </label>
             <input
               type="text"
               value={joinName}
               onChange={e => setJoinName(e.target.value)}
               placeholder="Ex.: Ana"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-primary"
+              className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-on-surface mb-1">Escolha um avatar</label>
-            <div className="grid grid-cols-4 gap-2">
-              {avatars.map(a => (
-                <button
-                  key={a.key}
-                  onClick={() => setJoinAvatarIndex(a.key)}
-                  className={`p-1 rounded-lg border-2 ${joinAvatarIndex === a.key ? 'border-primary' : 'border-outline'}`}
-                >
-                  <span dangerouslySetInnerHTML={{ __html: a.svg }} />
-                </button>
-              ))}
-            </div>
+            <label className="block text-sm font-medium text-on-surface text-center mb-2">
+              Escolha um avatar
+            </label>
+            <AvatarPicker selectedKey={joinAvatarIndex} onChange={setJoinAvatarIndex} />
           </div>
           <button
             onClick={async () => {
@@ -188,12 +335,22 @@ export default function Home() {
               }
               router.push(`/sala/${c}`);
             }}
-            className="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
+            className="state-change w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
           >
             Entrar na sala
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              resetJoinForm();
+              setStep('home');
+            }}
+            className="state-change w-full bg-secondary text-white font-semibold py-2.5 rounded-lg hover:bg-secondary-shadow transition border-b-4 border-secondary-shadow text-center"
+          >
+            Voltar
+          </button>
         </div>
-        <Link href="/" className="mt-4 inline-block text-sm text-on-surface-muted">Voltar</Link>
+        {toast && <div className="mt-4 text-center text-sm text-red-600">{toast}</div>}
       </main>
     );
   }
@@ -208,19 +365,19 @@ export default function Home() {
         <div className="p-2 bg-white border outline-strong rounded-card">
           <QRCodeSVG value={url} size={180} />
         </div>
-        <div className="flex flex-col items-center gap-2">
+        <div className="w-full max-w-sm flex flex-col items-center gap-3">
           <button
             onClick={() => {
               navigator.clipboard.writeText(url);
               showToast('URL copiada para a área de transferência');
             }}
-            className="w-full max-w-xs bg-secondary text-white py-3 rounded-lg hover:bg-secondary-shadow transition border-b-4 border-secondary-shadow"
+            className="state-change w-full bg-secondary text-white font-semibold px-4 py-3 rounded-lg hover:bg-secondary-shadow transition border-b-4 border-secondary-shadow text-center"
           >
             Copiar URL da sala
           </button>
           <button
             onClick={() => router.push(`/sala/${createdCode}`)}
-            className="w-full max-w-xs bg-primary text-white py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
+            className="state-change w-full bg-primary text-white font-bold px-4 py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow text-center"
           >
             Ir para sala
           </button>
