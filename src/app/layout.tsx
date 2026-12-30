@@ -1,7 +1,7 @@
 import './globals.css';
 import type { ReactNode } from 'react';
-import { Nunito, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
-import { SoundToggle } from '@/components/SoundToggle';
+import type { Viewport } from 'next';
+import { Nunito, Plus_Jakarta_Sans, JetBrains_Mono, Fredoka } from 'next/font/google';
 
 const nunito = Nunito({
   subsets: ['latin'],
@@ -15,11 +15,22 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const fredoka = Fredoka({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-fun',
+  display: 'swap',
+});
+
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['700', '800'],
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  themeColor: '#7C3AED',
+};
 
 export const metadata = {
   title: 'Mímica! — Party Game',
@@ -27,30 +38,15 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const className = `${nunito.className} ${plusJakarta.className} ${jetbrains.className}`;
+  const className = `${nunito.className} ${plusJakarta.className} ${jetbrains.className} ${fredoka.variable}`;
 
   return (
     <html lang="pt-BR" className={className}>
-      <body className="flex flex-col min-h-dvh">
-        <div className="flex-1 flex flex-col">
-          <header className="sticky top-0 bg-surface border-b outline-strong">
-            <nav className="container mx-auto px-4 py-2 flex justify-between items-center">
-              <a href="/" className="text-xl font-display">
-                Mímica!
-              </a>
-              <SoundToggle />
-            </nav>
-          </header>
-
-          <main className="flex-1 container mx-auto px-4 py-8">
+      <body className="flex flex-col min-h-dvh bg-surface text-on-surface font-body antialiased">
+        <div className="flex-1 flex flex-col max-w-md mx-auto w-full relative">
+          <main className="flex-1 w-full px-page-margin py-gutter-md flex flex-col">
             {children}
           </main>
-
-          <footer className="bg-surface border-t border-strong">
-            <div className="container mx-auto px-4 py-4 text-center text-sm text-on-surface">
-              © 2026 Mímica! — Feito por Castro
-            </div>
-          </footer>
         </div>
       </body>
     </html>
