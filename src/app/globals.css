@@ -69,3 +69,103 @@ html, body {
   z-index: 20;
   animation: bottom-bar-slide 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 20ms both;
 }
+
+@keyframes title-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(0.8deg);
+  }
+}
+
+.title-playful {
+  font-family: var(--font-fun), var(--font-display), sans-serif;
+  animation: title-float 2.8s ease-in-out infinite;
+}
+
+@keyframes avatar-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  45% {
+    transform: scale(1.14) rotate(-5deg);
+  }
+  75% {
+    transform: scale(0.97) rotate(3deg);
+  }
+  100% {
+    transform: scale(1.05) rotate(0deg);
+  }
+}
+
+@keyframes logo-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(8px) rotate(-2deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-2px) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+.logo-playful {
+  animation:
+    logo-pop-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    title-float 3s ease-in-out 420ms infinite;
+  will-change: transform;
+}
+
+.avatar-selected-pop {
+  animation: avatar-pop 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ClockTimer shake for <=5s critical state */
+@keyframes clock-timer-shake {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  10% {
+    transform: translateX(-1.5px) rotate(-0.8deg);
+  }
+  20% {
+    transform: translateX(1.5px) rotate(0.8deg);
+  }
+  30% {
+    transform: translateX(-1px) rotate(-0.5deg);
+  }
+  40% {
+    transform: translateX(1px) rotate(0.5deg);
+  }
+  50% {
+    transform: translateX(-0.5px) rotate(-0.3deg);
+  }
+  60% {
+    transform: translateX(0.5px) rotate(0.3deg);
+  }
+  70% {
+    transform: translateX(-0.2px) rotate(-0.1deg);
+  }
+  80% {
+    transform: translateX(0.2px) rotate(0.1deg);
+  }
+  90% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+.clock-timer-shake {
+  animation: clock-timer-shake 1.2s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-timer-shake {
+    animation: none !important;
+  }
+}
