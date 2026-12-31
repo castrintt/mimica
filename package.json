@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "bash scripts/dev.sh",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
-    "format": "prettier --write \"**/*.{js,ts,tsx,jsx,json,css,scss,md}\""
+    "format": "prettier --write \"**/*.{js,ts,tsx,jsx,json,css,scss,md}\"",
+    "dev:reset": "bash scripts/dev.sh reset",
+    "dev:next": "npx next dev",
+    "db:start": "npx supabase start",
+    "db:stop": "npx supabase stop",
+    "db:reset": "npx supabase db reset",
+    "db:status": "npx supabase status"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
