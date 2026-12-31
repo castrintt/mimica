@@ -18,6 +18,15 @@ export default function Home() {
   const [avatarIndex, setAvatarIndex] = useState(0);
   const [deviceMode, setDeviceMode] = useState<'multi' | 'single'>('multi');
   const [mode, setMode] = useState<'SOLO' | 'TEAMS'>('SOLO');
+  const [timerDurationSec, setTimerDurationSec] = useState<60 | 90 | 0>(60);
+  const [goalScore, setGoalScore] = useState<15 | 30 | 45 | 60 | 0>(15);
+
+  // When switching to single device, auto-select SOLO mode
+  useEffect(() => {
+    if (deviceMode === 'single') {
+      setMode('SOLO');
+    }
+  }, [deviceMode]);
 
   // join step
   const [joinCode, setJoinCode] = useState('');
@@ -51,6 +60,8 @@ export default function Home() {
     setAvatarIndex(0);
     setDeviceMode('multi');
     setMode('SOLO');
+    setTimerDurationSec(60);
+    setGoalScore(15);
     resetToast();
   }, [resetToast]);
 
@@ -215,29 +226,122 @@ export default function Home() {
                     : 'text-on-surface-muted hover:text-on-surface'
                 }`}
               >
-                Solo
+                Free for All
               </button>
               <button
                 type="button"
-                aria-pressed={mode === 'TEAMS'}
+                aria-pressed={mode === 'TEAMS' && deviceMode !== 'single'}
                 onClick={() => setMode('TEAMS')}
+                disabled={deviceMode === 'single'}
+                title={deviceMode === 'single' ? 'Disponível apenas com vários celulares' : undefined}
                 className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
-                  mode === 'TEAMS'
+                  mode === 'TEAMS' && deviceMode !== 'single'
                     ? 'bg-white text-primary shadow-sm'
                     : 'text-on-surface-muted hover:text-on-surface'
-                }`}
+                } ${deviceMode === 'single' ? 'cursor-not-allowed opacity-50' : ''}`}
               >
                 Times
               </button>
             </div>
           </div>
+
+          {/* Tempo da rodada */}
           <div>
-            <label className="block text-sm font-medium text-on-surface text-center mb-2">
-              Escolha um avatar
+            <label className="block text-sm font-medium text-on-surface text-center mb-1.5">
+              Tempo da rodada
             </label>
-            <AvatarPicker selectedKey={avatarIndex} onChange={setAvatarIndex} />
+            <div className="flex items-center gap-gutter-md px-gutter-sm">
+              <button
+                type="button"
+                onClick={() => setTimerDurationSec(60)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  timerDurationSec === 60 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                60s
+              </button>
+              <button
+                type="button"
+                onClick={() => setTimerDurationSec(90)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  timerDurationSec === 90 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                90s
+              </button>
+              <button
+                type="button"
+                onClick={() => setTimerDurationSec(0)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  timerDurationSec === 0 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                Infinito
+              </button>
+            </div>
           </div>
-          <button
+
+          {/* Pontuação meta */}
+          <div>
+            <label className="block text-sm font-medium text-on-surface text-center mb-1.5">
+              Pontuação meta
+            </label>
+            <div className="flex items-center gap-gutter-md px-gutter-sm">
+              <button
+                type="button"
+                onClick={() => setGoalScore(15)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  goalScore === 15 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                15
+              </button>
+              <button
+                type="button"
+                onClick={() => setGoalScore(30)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  goalScore === 30 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                30
+              </button>
+              <button
+                type="button"
+                onClick={() => setGoalScore(45)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  goalScore === 45 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                45
+              </button>
+              <button
+                type="button"
+                onClick={() => setGoalScore(60)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  goalScore === 60 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                60
+              </button>
+              <button
+                type="button"
+                onClick={() => setGoalScore(0)}
+                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition ${
+                  goalScore === 0 ? 'bg-white text-primary shadow-sm' : 'text-on-surface-muted hover:text-on-surface'
+                }`}
+              >
+                Infinito
+              </button>
+            </div>
+          </div>
+
+           <div>
+             <label className="block text-sm font-medium text-on-surface text-center mb-2">
+               Escolha um avatar
+             </label>
+             <AvatarPicker selectedKey={avatarIndex} onChange={setAvatarIndex} />
+           </div>
+           <button
             onClick={async () => {
               if (!playerName.trim()) {
                 showToast('Nome do jogador é obrigatório');
@@ -246,9 +350,15 @@ export default function Home() {
               try {
                 const result = await createRoom(playerName.trim(), avatarIndex, roomName.trim(), {
                   device_mode: deviceMode,
-                  mode: mode,
+                  mode: deviceMode === 'single' ? 'SOLO' : mode,
+                  timer_duration_sec: timerDurationSec,
+                  goal_score: goalScore,
                 });
                 if (result) {
+                  if (deviceMode === 'single') {
+                    router.push(`/sala/${result.code}`);
+                    return;
+                  }
                   setCreatedCode(result.code);
                   setStep('created');
                 } else {

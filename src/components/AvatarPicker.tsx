@@ -40,7 +40,7 @@ const AvatarButton = memo(function AvatarButton({
 });
 
 interface AvatarPickerProps {
-  selectedKey: number;
+  selectedKey: number | null;
   onChange: (key: number) => void;
 }
 
