@@ -3,1200 +3,1840 @@
     "id": 1,
     "categoria": "Pessoa",
     "palavra": "Professor",
-    "dica": "Quem dá aula"
+    "dica": "Quem dá aula",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 2,
     "categoria": "Pessoa",
     "palavra": "Atendente",
-    "dica": "Quem recebe pedidos"
+    "dica": "Quem recebe pedidos",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 3,
     "categoria": "Pessoa",
     "palavra": "DJ",
-    "dica": "Quem toca música na festa"
+    "dica": "Quem toca música na festa",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 4,
     "categoria": "Pessoa",
     "palavra": "Médico",
-    "dica": "Quem cuida da saúde"
+    "dica": "Quem cuida da saúde",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 5,
     "categoria": "Pessoa",
     "palavra": "Bombeiro",
-    "dica": "Quem apaga incêndio"
+    "dica": "Quem apaga incêndio",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 6,
     "categoria": "Pessoa",
     "palavra": "Policial",
-    "dica": "Quem mantém a ordem"
+    "dica": "Quem mantém a ordem",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 7,
     "categoria": "Pessoa",
     "palavra": "Chef de cozinha",
-    "dica": "Quem comanda o fogão"
+    "dica": "Quem comanda o fogão",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 8,
     "categoria": "Pessoa",
     "palavra": "Garçom",
-    "dica": "Quem serve as mesas"
+    "dica": "Quem serve as mesas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 9,
     "categoria": "Pessoa",
     "palavra": "Dentista",
-    "dica": "Quem cuida dos dentes"
+    "dica": "Quem cuida dos dentes",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 10,
     "categoria": "Pessoa",
     "palavra": "Piloto",
-    "dica": "Quem dirige o avião"
+    "dica": "Quem dirige o avião",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 11,
     "categoria": "Pessoa",
     "palavra": "Astronauta",
-    "dica": "Quem viaja para o espaço"
+    "dica": "Quem viaja para o espaço",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 12,
     "categoria": "Pessoa",
     "palavra": "Mágico",
-    "dica": "Quem faz truques e ilusões"
+    "dica": "Quem faz truques e ilusões",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 13,
     "categoria": "Pessoa",
     "palavra": "Palhaço",
-    "dica": "Quem faz rir no circo"
+    "dica": "Quem faz rir no circo",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 14,
     "categoria": "Pessoa",
     "palavra": "Bailarina",
-    "dica": "Quem dança na ponta do pé"
+    "dica": "Quem dança na ponta do pé",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 15,
     "categoria": "Pessoa",
     "palavra": "Fotógrafo",
-    "dica": "Quem tira fotos"
+    "dica": "Quem tira fotos",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 16,
     "categoria": "Pessoa",
     "palavra": "Pintor",
-    "dica": "Quem pinta quadros ou paredes"
+    "dica": "Quem pinta quadros ou paredes",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 17,
     "categoria": "Pessoa",
     "palavra": "Mecânico",
-    "dica": "Quem conserta carros"
+    "dica": "Quem conserta carros",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 18,
     "categoria": "Pessoa",
     "palavra": "Padeiro",
-    "dica": "Quem faz pão quentinho"
+    "dica": "Quem faz pão quentinho",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 19,
     "categoria": "Pessoa",
     "palavra": "Carteiro",
-    "dica": "Quem entrega cartas"
+    "dica": "Quem entrega cartas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 20,
     "categoria": "Pessoa",
     "palavra": "Cabeleireiro",
-    "dica": "Quem corta e penteia cabelo"
+    "dica": "Quem corta e penteia cabelo",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 21,
     "categoria": "Pessoa",
     "palavra": "Goleiro",
-    "dica": "Quem defende o gol"
+    "dica": "Quem defende o gol",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 22,
     "categoria": "Pessoa",
     "palavra": "Juiz",
-    "dica": "Quem apita o jogo"
+    "dica": "Quem apita o jogo",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 23,
     "categoria": "Pessoa",
     "palavra": "Cantor",
-    "dica": "Quem canta no palco"
+    "dica": "Quem canta no palco",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 24,
     "categoria": "Pessoa",
     "palavra": "Ator",
-    "dica": "Quem atua no teatro ou filme"
+    "dica": "Quem atua no teatro ou filme",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 25,
     "categoria": "Pessoa",
     "palavra": "Pirata",
-    "dica": "Quem navega buscando tesouro"
+    "dica": "Quem navega buscando tesouro",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 26,
     "categoria": "Pessoa",
     "palavra": "Ninja",
-    "dica": "Guerreiro silencioso"
+    "dica": "Guerreiro silencioso",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 27,
     "categoria": "Pessoa",
     "palavra": "Robô",
-    "dica": "Máquina que imita gente"
+    "dica": "Máquina que imita gente",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 28,
     "categoria": "Pessoa",
     "palavra": "Zumbi",
-    "dica": "Anda devagar com braços esticados"
+    "dica": "Anda devagar com braços esticados",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 29,
     "categoria": "Pessoa",
     "palavra": "Vampiro",
-    "dica": "Tem medo de alho e sol"
+    "dica": "Tem medo de alho e sol",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 30,
     "categoria": "Pessoa",
     "palavra": "Sereia",
-    "dica": "Metade gente, metade peixe"
+    "dica": "Metade gente, metade peixe",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 31,
     "categoria": "Pessoa",
     "palavra": "Rei",
-    "dica": "Usa coroa no castelo"
+    "dica": "Usa coroa no castelo",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 32,
     "categoria": "Pessoa",
     "palavra": "Detetive",
-    "dica": "Investiga pistas com lupa"
+    "dica": "Investiga pistas com lupa",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 33,
     "categoria": "Pessoa",
     "palavra": "Bebê",
-    "dica": "Chora e engatinha"
+    "dica": "Chora e engatinha",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 34,
     "categoria": "Pessoa",
     "palavra": "Vovó",
-    "dica": "Faz tricô e conta histórias"
+    "dica": "Faz tricô e conta histórias",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 35,
     "categoria": "Pessoa",
     "palavra": "Surfista",
-    "dica": "Pega onda no mar"
+    "dica": "Pega onda no mar",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 36,
     "categoria": "Pessoa",
     "palavra": "Salva-vidas",
-    "dica": "Vigía a praia ou piscina"
+    "dica": "Vigía a praia ou piscina",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 37,
     "categoria": "Pessoa",
     "palavra": "Veterinário",
-    "dica": "Cuida de animais"
+    "dica": "Cuida de animais",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 38,
     "categoria": "Pessoa",
     "palavra": "Youtuber",
-    "dica": "Grava vídeos para a internet"
+    "dica": "Grava vídeos para a internet",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 39,
     "categoria": "Pessoa",
     "palavra": "Taxista",
-    "dica": "Dirige carro amarelo ou preto"
+    "dica": "Dirige carro amarelo ou preto",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 40,
     "categoria": "Pessoa",
     "palavra": "Pescador",
-    "dica": "Joga a vara no rio"
+    "dica": "Joga a vara no rio",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 41,
     "categoria": "Objeto",
     "palavra": "Chave",
-    "dica": "Abre portas e cadeados"
+    "dica": "Abre portas e cadeados",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 42,
     "categoria": "Objeto",
     "palavra": "Livro",
-    "dica": "Tem páginas com histórias"
+    "dica": "Tem páginas com histórias",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 43,
     "categoria": "Objeto",
     "palavra": "Relógio",
-    "dica": "Mostra as horas"
+    "dica": "Mostra as horas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 44,
     "categoria": "Objeto",
     "palavra": "Lápis",
-    "dica": "Usado para escrever e desenhar"
+    "dica": "Usado para escrever e desenhar",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 45,
     "categoria": "Objeto",
     "palavra": "Tesoura",
-    "dica": "Corta papel"
+    "dica": "Corta papel",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 46,
     "categoria": "Objeto",
     "palavra": "Guarda-chuva",
-    "dica": "Protege da chuva"
+    "dica": "Protege da chuva",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 47,
     "categoria": "Objeto",
     "palavra": "Óculos",
-    "dica": "Ajuda a enxergar melhor"
+    "dica": "Ajuda a enxergar melhor",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 48,
     "categoria": "Objeto",
     "palavra": "Escova de dentes",
-    "dica": "Usada depois de comer"
+    "dica": "Usada depois de comer",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 49,
     "categoria": "Objeto",
     "palavra": "Celular",
-    "dica": "Serve para ligar e mandar mensagem"
+    "dica": "Serve para ligar e mandar mensagem",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 50,
     "categoria": "Objeto",
     "palavra": "Fones de ouvido",
-    "dica": "Para ouvir música só você"
+    "dica": "Para ouvir música só você",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 51,
     "categoria": "Objeto",
     "palavra": "Violão",
-    "dica": "Instrumento de seis cordas"
+    "dica": "Instrumento de seis cordas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 52,
     "categoria": "Objeto",
     "palavra": "Bola de futebol",
-    "dica": "Rola no gramado"
+    "dica": "Rola no gramado",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 53,
     "categoria": "Objeto",
     "palavra": "Bicicleta",
-    "dica": "Tem duas rodas e pedais"
+    "dica": "Tem duas rodas e pedais",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 54,
     "categoria": "Objeto",
     "palavra": "Martelo",
-    "dica": "Bate pregos na parede"
+    "dica": "Bate pregos na parede",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 55,
     "categoria": "Objeto",
     "palavra": "Vassoura",
-    "dica": "Varre o chão"
+    "dica": "Varre o chão",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 56,
     "categoria": "Objeto",
     "palavra": "Liquidificador",
-    "dica": "Faz vitamina e suco"
+    "dica": "Faz vitamina e suco",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 57,
     "categoria": "Objeto",
     "palavra": "Panela",
-    "dica": "Usada para cozinhar"
+    "dica": "Usada para cozinhar",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 58,
     "categoria": "Objeto",
     "palavra": "Travesseiro",
-    "dica": "Apoia a cabeça na cama"
+    "dica": "Apoia a cabeça na cama",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 59,
     "categoria": "Objeto",
     "palavra": "Espelho",
-    "dica": "Mostra seu reflexo"
+    "dica": "Mostra seu reflexo",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 60,
     "categoria": "Objeto",
     "palavra": "Lanterna",
-    "dica": "Ilumina no escuro"
+    "dica": "Ilumina no escuro",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 61,
     "categoria": "Objeto",
     "palavra": "Mochila",
-    "dica": "Leva cadernos nas costas"
+    "dica": "Leva cadernos nas costas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 62,
     "categoria": "Objeto",
     "palavra": "Carteira",
-    "dica": "Guarda dinheiro e documentos"
+    "dica": "Guarda dinheiro e documentos",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 63,
     "categoria": "Objeto",
     "palavra": "Anel",
-    "dica": "Joia usada no dedo"
+    "dica": "Joia usada no dedo",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 64,
     "categoria": "Objeto",
     "palavra": "Coroa",
-    "dica": "Fica na cabeça da realeza"
+    "dica": "Fica na cabeça da realeza",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 65,
     "categoria": "Objeto",
     "palavra": "Cadeira",
-    "dica": "Serve para sentar"
+    "dica": "Serve para sentar",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 66,
     "categoria": "Objeto",
     "palavra": "Ventilador",
-    "dica": "Faz vento no calor"
+    "dica": "Faz vento no calor",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 67,
     "categoria": "Objeto",
     "palavra": "Geladeira",
-    "dica": "Deixa a comida gelada"
+    "dica": "Deixa a comida gelada",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 68,
     "categoria": "Objeto",
     "palavra": "Microfone",
-    "dica": "Aumenta a voz"
+    "dica": "Aumenta a voz",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 69,
     "categoria": "Objeto",
     "palavra": "Câmera",
-    "dica": "Registra fotos e vídeos"
+    "dica": "Registra fotos e vídeos",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 70,
     "categoria": "Objeto",
     "palavra": "Patins",
-    "dica": "Rodinhas no pé"
+    "dica": "Rodinhas no pé",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 71,
     "categoria": "Objeto",
     "palavra": "Prancha de surfe",
-    "dica": "Desliza nas ondas"
+    "dica": "Desliza nas ondas",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 72,
     "categoria": "Objeto",
     "palavra": "Balanço",
-    "dica": "Vai e vem no parquinho"
+    "dica": "Vai e vem no parquinho",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 73,
     "categoria": "Objeto",
     "palavra": "Binóculo",
-    "dica": "Enxerga longe"
+    "dica": "Enxerga longe",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 74,
     "categoria": "Objeto",
     "palavra": "Ampulheta",
-    "dica": "Mede tempo com areia"
+    "dica": "Mede tempo com areia",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 75,
     "categoria": "Objeto",
     "palavra": "Bússola",
-    "dica": "Aponta o norte"
+    "dica": "Aponta o norte",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 76,
     "categoria": "Objeto",
     "palavra": "Tambor",
-    "dica": "Toca com baquetas"
+    "dica": "Toca com baquetas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 77,
     "categoria": "Objeto",
     "palavra": "Bexiga",
-    "dica": "Enche de ar e voa"
+    "dica": "Enche de ar e voa",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 78,
     "categoria": "Objeto",
     "palavra": "Pipoca",
-    "dica": "Estoura no filme"
+    "dica": "Estoura no filme",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 79,
     "categoria": "Objeto",
     "palavra": "Pizza",
-    "dica": "Redonda e dividida em fatias"
+    "dica": "Redonda e dividida em fatias",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 80,
     "categoria": "Objeto",
     "palavra": "Sorvete",
-    "dica": "Gelado na casquinha"
+    "dica": "Gelado na casquinha",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 81,
     "categoria": "Acao",
     "palavra": "Correr",
-    "dica": "Mover as pernas bem rápido"
+    "dica": "Mover as pernas bem rápido",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 82,
     "categoria": "Acao",
     "palavra": "Pular",
-    "dica": "Sair do chão com impulso"
+    "dica": "Sair do chão com impulso",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 83,
     "categoria": "Acao",
     "palavra": "Chutar",
-    "dica": "Bater com o pé"
+    "dica": "Bater com o pé",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 84,
     "categoria": "Acao",
     "palavra": "Gritar",
-    "dica": "Falar bem alto"
+    "dica": "Falar bem alto",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 85,
     "categoria": "Acao",
     "palavra": "Dançar",
-    "dica": "Mexer o corpo com música"
+    "dica": "Mexer o corpo com música",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 86,
     "categoria": "Acao",
     "palavra": "Nadar",
-    "dica": "Mover-se na água"
+    "dica": "Mover-se na água",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 87,
     "categoria": "Acao",
     "palavra": "Dirigir",
-    "dica": "Segurar o volante"
+    "dica": "Segurar o volante",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 88,
     "categoria": "Acao",
     "palavra": "Cozinhar",
-    "dica": "Mexer a panela"
+    "dica": "Mexer a panela",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 89,
     "categoria": "Acao",
     "palavra": "Escovar os dentes",
-    "dica": "Movimento de vai e vem na boca"
+    "dica": "Movimento de vai e vem na boca",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 90,
     "categoria": "Acao",
     "palavra": "Lavar o rosto",
-    "dica": "Jogar água no rosto"
+    "dica": "Jogar água no rosto",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 91,
     "categoria": "Acao",
     "palavra": "Bocejar",
-    "dica": "Abrir a boca com sono"
+    "dica": "Abrir a boca com sono",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 92,
     "categoria": "Acao",
     "palavra": "Espirrar",
-    "dica": "Atchim!"
+    "dica": "Atchim!",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 93,
     "categoria": "Acao",
     "palavra": "Aplaudir",
-    "dica": "Bater palmas"
+    "dica": "Bater palmas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 94,
     "categoria": "Acao",
     "palavra": "Acenar",
-    "dica": "Dar tchau com a mão"
+    "dica": "Dar tchau com a mão",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 95,
     "categoria": "Acao",
     "palavra": "Sussurrar",
-    "dica": "Falar bem baixinho no ouvido"
+    "dica": "Falar bem baixinho no ouvido",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 96,
     "categoria": "Acao",
     "palavra": "Chorando",
-    "dica": "Secar lágrimas"
+    "dica": "Secar lágrimas",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 97,
     "categoria": "Acao",
     "palavra": "Rir alto",
-    "dica": "Segurar a barriga de tanto rir"
+    "dica": "Segurar a barriga de tanto rir",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 98,
     "categoria": "Acao",
     "palavra": "Dormir",
-    "dica": "Deitar e fechar os olhos"
+    "dica": "Deitar e fechar os olhos",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 99,
     "categoria": "Acao",
     "palavra": "Acordar",
-    "dica": "Espreguiçar ao levantar"
+    "dica": "Espreguiçar ao levantar",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 100,
     "categoria": "Acao",
     "palavra": "Piscar",
-    "dica": "Fechar um olho só"
+    "dica": "Fechar um olho só",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 101,
     "categoria": "Acao",
     "palavra": "Assobiar",
-    "dica": "Fazer música com os lábios"
+    "dica": "Fazer música com os lábios",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 102,
     "categoria": "Acao",
     "palavra": "Pescar",
-    "dica": "Lançar o anzol e puxar"
+    "dica": "Lançar o anzol e puxar",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 103,
     "categoria": "Acao",
     "palavra": "Remar",
-    "dica": "Empurrar a água no barco"
+    "dica": "Empurrar a água no barco",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 104,
     "categoria": "Acao",
     "palavra": "Subir escada",
-    "dica": "Um degrau por vez"
+    "dica": "Um degrau por vez",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 105,
     "categoria": "Acao",
     "palavra": "Tropeçar",
-    "dica": "Quase cair andando"
+    "dica": "Quase cair andando",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 106,
     "categoria": "Acao",
     "palavra": "Equilibrar",
-    "dica": "Andar na corda bamba"
+    "dica": "Andar na corda bamba",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 107,
     "categoria": "Acao",
     "palavra": "Abraçar",
-    "dica": "Envolver alguém nos braços"
+    "dica": "Envolver alguém nos braços",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 108,
     "categoria": "Acao",
     "palavra": "Empurrar",
-    "dica": "Fazer força para frente"
+    "dica": "Fazer força para frente",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 109,
     "categoria": "Acao",
     "palavra": "Puxar",
-    "dica": "Trazer uma corda para perto"
+    "dica": "Trazer uma corda para perto",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 110,
     "categoria": "Acao",
     "palavra": "Cavar",
-    "dica": "Usar a pá na terra"
+    "dica": "Usar a pá na terra",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 111,
     "categoria": "Acao",
     "palavra": "Pintar",
-    "dica": "Passar pincel na parede"
+    "dica": "Passar pincel na parede",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 112,
     "categoria": "Acao",
     "palavra": "Digitar",
-    "dica": "Teclar no computador"
+    "dica": "Teclar no computador",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 113,
     "categoria": "Acao",
     "palavra": "Tirar selfie",
-    "dica": "Pose para o celular"
+    "dica": "Pose para o celular",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 114,
     "categoria": "Acao",
     "palavra": "Jogar basquete",
-    "dica": "Arremessar na cesta"
+    "dica": "Arremessar na cesta",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 115,
     "categoria": "Acao",
     "palavra": "Jogar tênis",
-    "dica": "Rebater com raquete"
+    "dica": "Rebater com raquete",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 116,
     "categoria": "Acao",
     "palavra": "Pedalar",
-    "dica": "Girar os pedais"
+    "dica": "Girar os pedais",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 117,
     "categoria": "Acao",
     "palavra": "Varrer",
-    "dica": "Limpar o chão com vassoura"
+    "dica": "Limpar o chão com vassoura",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 118,
     "categoria": "Acao",
     "palavra": "Passar roupa",
-    "dica": "Desamassar camisa"
+    "dica": "Desamassar camisa",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 119,
     "categoria": "Acao",
     "palavra": "Fazer careta",
-    "dica": "Rosto engraçado"
+    "dica": "Rosto engraçado",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 120,
     "categoria": "Acao",
     "palavra": "Marchar",
-    "dica": "Andar como soldado"
+    "dica": "Andar como soldado",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 121,
     "categoria": "Lazer",
     "palavra": "Lavar louça",
-    "dica": "Esfregar pratos e copos"
+    "dica": "Esfregar pratos e copos",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 122,
     "categoria": "Lazer",
     "palavra": "Desenhar",
-    "dica": "Criar traços no papel"
+    "dica": "Criar traços no papel",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 123,
     "categoria": "Lazer",
     "palavra": "Assistir TV",
-    "dica": "Ficar no sofá vendo programa"
+    "dica": "Ficar no sofá vendo programa",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 124,
     "categoria": "Lazer",
     "palavra": "Jogar videogame",
-    "dica": "Segurar o controle e jogar"
+    "dica": "Segurar o controle e jogar",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 125,
     "categoria": "Lazer",
     "palavra": "Ler um livro",
-    "dica": "Virar páginas em silêncio"
+    "dica": "Virar páginas em silêncio",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 126,
     "categoria": "Lazer",
     "palavra": "Ouvir música",
-    "dica": "Dançar com fone"
+    "dica": "Dançar com fone",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 127,
     "categoria": "Lazer",
     "palavra": "Fazer piquenique",
-    "dica": "Toalha no parque com lanches"
+    "dica": "Toalha no parque com lanches",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 128,
     "categoria": "Lazer",
     "palavra": "Acampar",
-    "dica": "Montar barraca na natureza"
+    "dica": "Montar barraca na natureza",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 129,
     "categoria": "Lazer",
     "palavra": "Soltar pipa",
-    "dica": "Puxar linha no vento"
+    "dica": "Puxar linha no vento",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 130,
     "categoria": "Lazer",
     "palavra": "Jogar xadrez",
-    "dica": "Mover peças no tabuleiro"
+    "dica": "Mover peças no tabuleiro",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 131,
     "categoria": "Lazer",
     "palavra": "Jogar boliche",
-    "dica": "Derrubar pinos com bola"
+    "dica": "Derrubar pinos com bola",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 132,
     "categoria": "Lazer",
     "palavra": "Fazer churrasco",
-    "dica": "Assar carne na brasa"
+    "dica": "Assar carne na brasa",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 133,
     "categoria": "Lazer",
     "palavra": "Tomar sol",
-    "dica": "Deitar na praia com protetor"
+    "dica": "Deitar na praia com protetor",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 134,
     "categoria": "Lazer",
     "palavra": "Pular corda",
-    "dica": "Girar e saltar sem errar"
+    "dica": "Girar e saltar sem errar",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 135,
     "categoria": "Lazer",
     "palavra": "Andar de skate",
-    "dica": "Deslizar nas quatro rodinhas"
+    "dica": "Deslizar nas quatro rodinhas",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 136,
     "categoria": "Lazer",
     "palavra": "Cantar karaokê",
-    "dica": "Soltar a voz com microfone"
+    "dica": "Soltar a voz com microfone",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 137,
     "categoria": "Lazer",
     "palavra": "Fazer yoga",
-    "dica": "Alongar e respirar fundo"
+    "dica": "Alongar e respirar fundo",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 138,
     "categoria": "Lazer",
     "palavra": "Meditar",
-    "dica": "Olhos fechados em silêncio"
+    "dica": "Olhos fechados em silêncio",
+    "difficulty": "facil",
+    "points": 1
   },
   {
     "id": 139,
     "categoria": "Lazer",
     "palavra": "Plantar flores",
-    "dica": "Cuidar do jardim"
+    "dica": "Cuidar do jardim",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 140,
     "categoria": "Lazer",
     "palavra": "Passear com cachorro",
-    "dica": "Segurar a coleira"
+    "dica": "Segurar a coleira",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 141,
     "categoria": "Lazer",
     "palavra": "Fazer bolo",
-    "dica": "Bater massa e colocar no forno"
+    "dica": "Bater massa e colocar no forno",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 142,
     "categoria": "Lazer",
     "palavra": "Comer pipoca no cinema",
-    "dica": "Olhar a tela grande"
+    "dica": "Olhar a tela grande",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 143,
     "categoria": "Lazer",
     "palavra": "Jogar cartas",
-    "dica": "Baralho na mesa"
+    "dica": "Baralho na mesa",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 144,
     "categoria": "Lazer",
     "palavra": "Montar quebra-cabeça",
-    "dica": "Encaixar pecinhas"
+    "dica": "Encaixar pecinhas",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 145,
     "categoria": "Lazer",
     "palavra": "Brincar de esconde-esconde",
-    "dica": "Contar e procurar"
+    "dica": "Contar e procurar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 146,
     "categoria": "Lazer",
     "palavra": "Brincar de pega-pega",
-    "dica": "Correr para não ser tocado"
+    "dica": "Correr para não ser tocado",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 147,
     "categoria": "Lazer",
     "palavra": "Patinação no gelo",
-    "dica": "Deslizar equilibrando"
+    "dica": "Deslizar equilibrando",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 148,
     "categoria": "Lazer",
     "palavra": "Tocar bateria",
-    "dica": "Baquetas e pratos"
+    "dica": "Baquetas e pratos",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 149,
     "categoria": "Lazer",
     "palavra": "Tirar foto na praia",
-    "dica": "Pose com o sol"
+    "dica": "Pose com o sol",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 150,
     "categoria": "Lazer",
     "palavra": "Fazer tricô",
-    "dica": "Agulhas e lã"
+    "dica": "Agulhas e lã",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 151,
     "categoria": "Lazer",
     "palavra": "Pintar unhas",
-    "dica": "Soprar para secar"
+    "dica": "Soprar para secar",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 152,
     "categoria": "Lazer",
     "palavra": "Fazer origami",
-    "dica": "Dobrar papel"
+    "dica": "Dobrar papel",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 153,
     "categoria": "Lazer",
     "palavra": "Observação de estrelas",
-    "dica": "Olhar para o céu à noite"
+    "dica": "Olhar para o céu à noite",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 154,
     "categoria": "Lazer",
     "palavra": "Andar de montanha-russa",
-    "dica": "Braços para cima gritando"
+    "dica": "Braços para cima gritando",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 155,
     "categoria": "Lazer",
     "palavra": "Balançar na rede",
-    "dica": "Relaxar no calor"
+    "dica": "Relaxar no calor",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 156,
     "categoria": "Lazer",
     "palavra": "Tomar café",
-    "dica": "Xícara quentinha"
+    "dica": "Xícara quentinha",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 157,
     "categoria": "Lazer",
     "palavra": "Jogar ping-pong",
-    "dica": "Raquete pequena na mesa"
+    "dica": "Raquete pequena na mesa",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 158,
     "categoria": "Lazer",
     "palavra": "Jogar sinuca",
-    "dica": "Usar o taco na bola"
+    "dica": "Usar o taco na bola",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 159,
     "categoria": "Lazer",
     "palavra": "Fazer massagem",
-    "dica": "Relaxar os ombros"
+    "dica": "Relaxar os ombros",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 160,
     "categoria": "Lazer",
     "palavra": "Dançar forró",
-    "dica": "Dois pra lá, dois pra cá"
+    "dica": "Dois pra lá, dois pra cá",
+    "difficulty": "media",
+    "points": 2
   },
   {
     "id": 161,
     "categoria": "Dificil",
     "palavra": "Gravidade",
-    "dica": "O que faz tudo cair"
+    "dica": "O que faz tudo cair",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 162,
     "categoria": "Dificil",
     "palavra": "Silêncio",
-    "dica": "Dedo na frente da boca"
+    "dica": "Dedo na frente da boca",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 163,
     "categoria": "Dificil",
     "palavra": "Saudade",
-    "dica": "Falta de alguém ou lugar"
+    "dica": "Falta de alguém ou lugar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 164,
     "categoria": "Dificil",
     "palavra": "Paciência",
-    "dica": "Esperar sem perder a calma"
+    "dica": "Esperar sem perder a calma",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 165,
     "categoria": "Dificil",
     "palavra": "Coragem",
-    "dica": "Enfrentar o medo"
+    "dica": "Enfrentar o medo",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 166,
     "categoria": "Dificil",
     "palavra": "Confusão",
-    "dica": "Não entender nada"
+    "dica": "Não entender nada",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 167,
     "categoria": "Dificil",
     "palavra": "Orgulho",
-    "dica": "Peito estufado de felicidade"
+    "dica": "Peito estufado de felicidade",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 168,
     "categoria": "Dificil",
     "palavra": "Ciúme",
-    "dica": "Olhar de lado desconfiado"
+    "dica": "Olhar de lado desconfiado",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 169,
     "categoria": "Dificil",
     "palavra": "Tédio",
-    "dica": "Olhar o relógio esperando passar"
+    "dica": "Olhar o relógio esperando passar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 170,
     "categoria": "Dificil",
     "palavra": "Surpresa",
-    "dica": "Sustinho bom e olhos arregalados"
+    "dica": "Sustinho bom e olhos arregalados",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 171,
     "categoria": "Dificil",
     "palavra": "Equilíbrio",
-    "dica": "Não cair para nenhum lado"
+    "dica": "Não cair para nenhum lado",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 172,
     "categoria": "Dificil",
     "palavra": "Liberdade",
-    "dica": "Braços abertos sem amarras"
+    "dica": "Braços abertos sem amarras",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 173,
     "categoria": "Dificil",
     "palavra": "Segredo",
-    "dica": "Não contar para ninguém"
+    "dica": "Não contar para ninguém",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 174,
     "categoria": "Dificil",
     "palavra": "Destino",
-    "dica": "O caminho que a vida leva"
+    "dica": "O caminho que a vida leva",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 175,
     "categoria": "Dificil",
     "palavra": "Infinito",
-    "dica": "Nunca acaba"
+    "dica": "Nunca acaba",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 176,
     "categoria": "Dificil",
     "palavra": "Sombra",
-    "dica": "Acompanha você no sol"
+    "dica": "Acompanha você no sol",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 177,
     "categoria": "Dificil",
     "palavra": "Eco",
-    "dica": "A voz que volta"
+    "dica": "A voz que volta",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 178,
     "categoria": "Dificil",
     "palavra": "Espelho mágico",
-    "dica": "Reflexo que faz diferente"
+    "dica": "Reflexo que faz diferente",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 179,
     "categoria": "Dificil",
     "palavra": "Tempo perdido",
-    "dica": "Relógio rodando rápido demais"
+    "dica": "Relógio rodando rápido demais",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 180,
     "categoria": "Dificil",
     "palavra": "Déjà vu",
-    "dica": "Parece que já vivi isso"
+    "dica": "Parece que já vivi isso",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 181,
     "categoria": "Dificil",
     "palavra": "Ansiedade",
-    "dica": "Pé batendo rápido esperando"
+    "dica": "Pé batendo rápido esperando",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 182,
     "categoria": "Dificil",
     "palavra": "Inspiração",
-    "dica": "Ideia brilhante na cabeça"
+    "dica": "Ideia brilhante na cabeça",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 183,
     "categoria": "Dificil",
     "palavra": "Memória",
-    "dica": "Lembrar do passado"
+    "dica": "Lembrar do passado",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 184,
     "categoria": "Dificil",
     "palavra": "Imitação",
-    "dica": "Copiar o jeito de alguém"
+    "dica": "Copiar o jeito de alguém",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 185,
     "categoria": "Dificil",
     "palavra": "Invisível",
-    "dica": "Ninguém consegue ver"
+    "dica": "Ninguém consegue ver",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 186,
     "categoria": "Dificil",
     "palavra": "Câmera lenta",
-    "dica": "Tudo bem devagar"
+    "dica": "Tudo bem devagar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 187,
     "categoria": "Dificil",
     "palavra": "Congelado",
-    "dica": "Parar como estátua"
+    "dica": "Parar como estátua",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 188,
     "categoria": "Dificil",
     "palavra": "Elétrico",
-    "dica": "Cheio de energia"
+    "dica": "Cheio de energia",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 189,
     "categoria": "Dificil",
     "palavra": "Preguiça",
-    "dica": "Sem vontade de levantar"
+    "dica": "Sem vontade de levantar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 190,
     "categoria": "Dificil",
     "palavra": "Nostalgia",
-    "dica": "Saudade boa do que passou"
+    "dica": "Saudade boa do que passou",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 191,
     "categoria": "Dificil",
     "palavra": "Curiosidade",
-    "dica": "Querer descobrir tudo"
+    "dica": "Querer descobrir tudo",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 192,
     "categoria": "Dificil",
     "palavra": "Desculpa",
-    "dica": "Pedir perdão com as mãos"
+    "dica": "Pedir perdão com as mãos",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 193,
     "categoria": "Dificil",
     "palavra": "Promessa",
-    "dica": "Mindinho enganchado"
+    "dica": "Mindinho enganchado",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 194,
     "categoria": "Dificil",
     "palavra": "Vitória",
-    "dica": "Comemorar o primeiro lugar"
+    "dica": "Comemorar o primeiro lugar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 195,
     "categoria": "Dificil",
     "palavra": "Derrota",
-    "dica": "Ombros caídos depois do jogo"
+    "dica": "Ombros caídos depois do jogo",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 196,
     "categoria": "Dificil",
     "palavra": "Dúvida",
-    "dica": "Coçar a cabeça pensando"
+    "dica": "Coçar a cabeça pensando",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 197,
     "categoria": "Dificil",
     "palavra": "Hipnose",
-    "dica": "Olhar girando sem piscar"
+    "dica": "Olhar girando sem piscar",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 198,
     "categoria": "Dificil",
     "palavra": "Pesadelo",
-    "dica": "Acordar assustado do sono"
+    "dica": "Acordar assustado do sono",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 199,
     "categoria": "Dificil",
     "palavra": "Telepatia",
-    "dica": "Falar só com a mente"
+    "dica": "Falar só com a mente",
+    "difficulty": "dificil",
+    "points": 3
   },
   {
     "id": 200,
     "categoria": "Dificil",
     "palavra": "Viagem no tempo",
-    "dica": "Ir para o passado ou futuro"
+    "dica": "Ir para o passado ou futuro",
+    "difficulty": "dificil",
+    "points": 3
+  },
+  {
+    "id": 201,
+    "categoria": "Filme",
+    "palavra": "Titanic",
+    "dica": "Navio famoso que afunda no oceano",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 202,
+    "categoria": "Filme",
+    "palavra": "O Rei Leão",
+    "dica": "Filhote de leão que vira rei da savana",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 203,
+    "categoria": "Filme",
+    "palavra": "Harry Potter",
+    "dica": "Bruxo com cicatriz de raio na testa",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 204,
+    "categoria": "Filme",
+    "palavra": "Matrix",
+    "dica": "Desviar de balas em câmera lenta",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 205,
+    "categoria": "Filme",
+    "palavra": "Jurassic Park",
+    "dica": "Dinossauros soltos em uma ilha",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 206,
+    "categoria": "Filme",
+    "palavra": "Vingadores",
+    "dica": "Time de super-heróis salvando o mundo",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 207,
+    "categoria": "Filme",
+    "palavra": "Homem-Aranha",
+    "dica": "Soltar teia e escalar prédios",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 208,
+    "categoria": "Filme",
+    "palavra": "Star Wars",
+    "dica": "Luta com sabre de luz no espaço",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 209,
+    "categoria": "Filme",
+    "palavra": "Toy Story",
+    "dica": "Brinquedos que ganham vida",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 210,
+    "categoria": "Filme",
+    "palavra": "Procurando Nemo",
+    "dica": "Peixe-palhaço perdido no mar",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 211,
+    "categoria": "Filme",
+    "palavra": "Shrek",
+    "dica": "Ogro verde que mora no pântano",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 212,
+    "categoria": "Filme",
+    "palavra": "Frozen",
+    "dica": "Princesa que congela tudo com as mãos",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 213,
+    "categoria": "Filme",
+    "palavra": "Os Incríveis",
+    "dica": "Família inteira de super-heróis",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 214,
+    "categoria": "Filme",
+    "palavra": "Up: Altas Aventuras",
+    "dica": "Casa voando com balões coloridos",
+    "difficulty": "dificil",
+    "points": 3
+  },
+  {
+    "id": 215,
+    "categoria": "Filme",
+    "palavra": "Divertida Mente",
+    "dica": "Emoções controlando a mente",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 216,
+    "categoria": "Filme",
+    "palavra": "Ratatouille",
+    "dica": "Rato cozinheiro em Paris",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 217,
+    "categoria": "Filme",
+    "palavra": "Rocky Balboa",
+    "dica": "Boxeador subindo a escadaria correndo",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 218,
+    "categoria": "Filme",
+    "palavra": "De Volta para o Futuro",
+    "dica": "Carro que viaja no tempo",
+    "difficulty": "dificil",
+    "points": 3
+  },
+  {
+    "id": 219,
+    "categoria": "Filme",
+    "palavra": "Tubarão",
+    "dica": "Barbatana gigante se aproximando na praia",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 220,
+    "categoria": "Filme",
+    "palavra": "Avatar",
+    "dica": "Povo azul em um planeta distante",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 221,
+    "categoria": "Filme",
+    "palavra": "Stranger Things",
+    "dica": "Crianças de bicicleta e mundo invertido",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 222,
+    "categoria": "Filme",
+    "palavra": "La Casa de Papel",
+    "dica": "Assalto com macacão vermelho e máscara",
+    "difficulty": "dificil",
+    "points": 3
+  },
+  {
+    "id": 223,
+    "categoria": "Filme",
+    "palavra": "Round 6",
+    "dica": "Jogos infantis valendo prêmio milionário",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 224,
+    "categoria": "Filme",
+    "palavra": "Breaking Bad",
+    "dica": "Professor de química no deserto",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 225,
+    "categoria": "Filme",
+    "palavra": "Friends",
+    "dica": "Seis amigos tomando café no sofá",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 226,
+    "categoria": "Filme",
+    "palavra": "The Office",
+    "dica": "Chefe sem noção em um escritório",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 227,
+    "categoria": "Filme",
+    "palavra": "Game of Thrones",
+    "dica": "Dragões e disputa pelo trono de ferro",
+    "difficulty": "media",
+    "points": 2
+  },
+  {
+    "id": 228,
+    "categoria": "Filme",
+    "palavra": "Chaves",
+    "dica": "Menino que se esconde no barril",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 229,
+    "categoria": "Filme",
+    "palavra": "Naruto",
+    "dica": "Ninja correndo com os braços para trás",
+    "difficulty": "facil",
+    "points": 1
+  },
+  {
+    "id": 230,
+    "categoria": "Filme",
+    "palavra": "One Piece",
+    "dica": "Pirata de chapéu de palha que estica",
+    "difficulty": "media",
+    "points": 2
   }
 ]
