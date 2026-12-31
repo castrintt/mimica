@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import Link from 'next/link';
 import supabase from '@/lib/supabase';
@@ -96,10 +97,13 @@ function isMissingColumnError(
 
 export default function SalaPage({ params }: { params: { code: string } }) {
   const code = params.code;
+  const router = useRouter();
   const [room, setRoom] = useState<Room | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isHost, setIsHost] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const [playersLoaded, setPlayersLoaded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [urlModalOpen, setUrlModalOpen] = useState(false);
@@ -346,6 +350,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         const list = playersData || [];
         setPlayers(list);
       }
+      setPlayersLoaded(true);
     };
 
     load();
@@ -416,6 +421,18 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       channel && supabase.removeChannel(channel);
     };
   }, [code, playerId, applyCategoryRollEvent, syncCategoryFromRoom]);
+
+  // T-43: se a sala carregou e o usuário não está cadastrado nela (link/QR sem join),
+  // redireciona para a tela de entrar na sala com o código pré-preenchido.
+  useEffect(() => {
+    if (!room || error || redirecting || !playersLoaded) return;
+    if (room.device_mode === 'single') return;
+    const me = players.find(p => p.id === playerId);
+    if (!me) {
+      setRedirecting(true);
+      router.replace(`/?join=${encodeURIComponent(code)}`);
+    }
+  }, [room, players, error, redirecting, playersLoaded, playerId, code, router]);
 
   // Reset de confirmação ao entrar/sair de ROUND_RESULT ou ao mudar de rodada.
   useEffect(() => {
@@ -2834,6 +2851,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
 
   return (
     <main className={`flex-1 ${room.phase === GamePhase.LOBBY ? 'p-4 sm:p-6' : 'p-8'}`}>
+      <LoadingOverlay show={redirecting} label="Redirecionando para entrar na sala..." />
       {room.phase !== GamePhase.LOBBY && (
         <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-2 mb-6">
           <Link href="/" className="text-sm text-on-surface-muted justify-self-start whitespace-nowrap">

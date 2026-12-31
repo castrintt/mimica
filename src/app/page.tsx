@@ -31,6 +31,7 @@ export default function Home() {
 
   // join step
   const [joinCode, setJoinCode] = useState('');
+  const [lockedJoinCode, setLockedJoinCode] = useState(false);
   const [joinName, setJoinName] = useState('');
   const [joinAvatarIndex, setJoinAvatarIndex] = useState(0);
 
@@ -81,6 +82,19 @@ export default function Home() {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
+  }, []);
+
+  // T-43: detect ?join=CODE in window.location.search and jump directly to join step with locked code
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const searchParams = new URLSearchParams(window.location.search);
+    const joinParam = searchParams.get('join');
+    if (!joinParam) return;
+    const normalized = joinParam.trim().toUpperCase().slice(0, 4);
+    if (!normalized) return;
+    setJoinCode(normalized);
+    setLockedJoinCode(true);
+    setStep('join');
   }, []);
 
   if (step === 'home') {
@@ -412,14 +426,17 @@ export default function Home() {
             <label className="block text-sm font-medium text-on-surface text-center mb-1">
               Código da sala <span className="text-primary font-bold">*</span>
             </label>
-            <input
-              type="text"
-              value={joinCode}
-              onChange={e => setJoinCode(e.target.value.toUpperCase())}
-              maxLength={4}
-              placeholder="K7P2"
-              className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary"
-            />
+            <div className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary">
+              <input
+                type="text"
+                value={joinCode}
+                onChange={e => setJoinCode(e.target.value.toUpperCase())}
+                maxLength={4}
+                placeholder="K7P2"
+                disabled={lockedJoinCode}
+                className="w-full px-3 py-2 text-center placeholder:text-center border rounded-lg focus:outline-none focus:border-primary disabled:bg-gray-100 disabled:cursor-not-allowed"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-on-surface text-center mb-1">
@@ -471,6 +488,7 @@ export default function Home() {
             type="button"
             onClick={() => {
               resetJoinForm();
+              setLockedJoinCode(false);
               setStep('home');
             }}
             className="state-change w-full bg-secondary text-white font-semibold py-2.5 rounded-lg hover:bg-secondary-shadow transition border-b-4 border-secondary-shadow text-center"
