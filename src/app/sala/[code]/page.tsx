@@ -20,6 +20,7 @@ import type {
   CategoryRollEvent,
 } from '@/lib/types';
 import { avatars } from '@/data/avatars';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { getPlayerId } from '@/lib/player';
 import {
   GamePhase,
@@ -103,9 +104,11 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const [urlModalOpen, setUrlModalOpen] = useState(false);
   const [rankingModalOpen, setRankingModalOpen] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState('');
-  const [newPlayerAvatar, setNewPlayerAvatar] = useState(0);
+  const [newPlayerAvatar, setNewPlayerAvatar] = useState<number | null>(null);
   const [singleCardRevealed, setSingleCardRevealed] = useState(false);
   const [singleRoundStarted, setSingleRoundStarted] = useState(false);
+  const [showAddPlayer, setShowAddPlayer] = useState(false);
+  const [singleWinnerModalOpen, setSingleWinnerModalOpen] = useState(false);
   const [confettiTrigger, setConfettiTrigger] = useState(0);
   const [confettiPoints, setConfettiPoints] = useState<number>(1);
   const [toast, setToast] = useState<string | null>(null);
@@ -141,6 +144,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const [mimeSecretRevealed, setMimeSecretRevealed] = useState(false);
   const [previewCard, setPreviewCard] = useState<CardData | null>(null);
   const mimeSecretTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const frozenRemainingMsRef = useRef<number | null>(null);
   const roomChannelRef = useRef<any>(null);
 
   useEffect(() => {
@@ -510,6 +514,9 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   }, [menuOpen]);
 
   useEffect(() => {
+    if (singleWinnerModalOpen) {
+      return;
+    }
     if (
       !room ||
       room.phase !== GamePhase.MIME_ACTIVE ||
@@ -563,6 +570,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     room?.current_turn_index,
     code,
     playerId,
+    singleWinnerModalOpen,
   ]);
 
   if (!room) {
@@ -1069,6 +1077,10 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       showToast('Digite o nome do jogador');
       return;
     }
+    if (newPlayerAvatar === null) {
+      showToast('Escolha um avatar');
+      return;
+    }
     // Gera UUID único para o novo jogador — o host já tem seu playerId
     // persistido em localStorage (gerado em createRoom). Esse novo UUID
     // é apenas o ID na tabela players; o host continua usando seu own id.
@@ -1088,7 +1100,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       return;
     }
     setNewPlayerName('');
-    setNewPlayerAvatar((newPlayerAvatar + 1) % avatars.length);
+    setNewPlayerAvatar(null);
   };
 
   const handleStartSingleTimer = async () => {
@@ -1131,10 +1143,101 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     const activeId = getActivePlayerId(room.turn_order || [], room.current_turn_index || 0);
     const canEnd = room.device_mode === 'single' ? isHost : playerId === activeId;
     if (!canEnd) return;
-    await supabase
+    const { error } = await supabase
       .from('rooms')
-      .update({ phase: GamePhase.ROUND_RESULT })
+      .update({ phase: GamePhase.ROUND_RESULT, timer_ends_at: null, correct_guesser_id: null })
       .eq('code', code);
+    if (error) {
+      console.error('Erro ao encerrar mímica:', error.message);
+      setError(error.message);
+      return;
+    }
+    setRemainingMs(0);
+    setRoom(prev => (prev ? { ...prev, phase: GamePhase.ROUND_RESULT, timer_ends_at: null, correct_guesser_id: null } : prev));
+  };
+
+  const handleAcertei = () => {
+    if (!room || !room.timer_ends_at) return;
+    const now = Date.now();
+    const endTime = new Date(room.timer_ends_at).getTime();
+    const remainingMs = Math.max(0, endTime - now);
+    frozenRemainingMsRef.current = remainingMs;
+    const newEnd = new Date(now + remainingMs).toISOString();
+    setRoom(prev => (prev ? { ...prev, timer_ends_at: newEnd } : prev));
+    supabase.from('rooms').update({ timer_ends_at: newEnd }).eq('code', code).then(({ error }) => {
+      if (error) console.error('Erro ao congelar timer:', error.message);
+    });
+    setSingleWinnerModalOpen(true);
+  };
+
+  const handleCancelAcertei = () => {
+    const frozen = frozenRemainingMsRef.current ?? remainingMs;
+    const newEnd = new Date(Date.now() + frozen).toISOString();
+    setRoom(prev => (prev ? { ...prev, timer_ends_at: newEnd } : prev));
+    supabase.from('rooms').update({ timer_ends_at: newEnd }).eq('code', code).then(({ error }) => {
+      if (error) console.error('Erro ao restaurar timer:', error.message);
+    });
+    setSingleWinnerModalOpen(false);
+    frozenRemainingMsRef.current = null;
+  };
+
+  const handleAcerteiMulti = async () => {
+    if (!room || room.device_mode === 'single') return;
+    if (isChecking || room.correct_guesser_id) return;
+    const activePlayerObj = players.find(p => p.id === activePlayerIdFromFsm);
+    const currentPlayerObj = players.find(p => p.id === playerId);
+    if (!currentPlayerObj || currentPlayerObj.id === activePlayerIdFromFsm) return;
+    if (room.mode === 'TEAMS') {
+      const activeObj = players.find(p => p.id === activePlayerIdFromFsm);
+      const meObj = players.find(p => p.id === playerId);
+      if (!activeObj || !meObj || activeObj.team != null && meObj.team != activeObj.team) return;
+    }
+    const currentCard = cards.find(c => c.id === room.current_card_id) || null;
+    const points = currentCard?.points ?? 1;
+    setIsChecking(true);
+    try {
+      const { won, winner_id } = await claimCorrectGuess(code, playerId, points);
+      if (won) {
+        setConfettiPoints(points);
+        setConfettiTrigger(prev => prev + 1);
+        setRoom(prev => (prev ? { ...prev, correct_guesser_id: playerId, phase: GamePhase.ROUND_RESULT } : prev));
+      } else if (winner_id && winner_id !== playerId) {
+        const winnerName = players.find(p => p.id === winner_id)?.name || 'alguém';
+        showToast(`Boa! Você também acertou, mas ${winnerName} foi mais rápido!`);
+      } else {
+        showToast('A rodada já foi encerrada.');
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erro ao confirmar o acerto.');
+    } finally {
+      setIsChecking(false);
+    }
+  };
+
+  const handleWinnerSelected = async (winnerId: string) => {
+    if (room.correct_guesser_id) return;
+    const currentCard = cards.find(c => c.id === room.current_card_id) || null;
+    const points = currentCard?.points ?? 1;
+    try {
+      const { won } = await claimCorrectGuess(code, winnerId, points);
+      if (!won) {
+        setToast('Ainda não é hora de acertar!');
+        return;
+      }
+    } catch (e: any) {
+      setError(e?.message || 'Erro ao registrar acerto');
+      return;
+    }
+    const newPhase = GamePhase.ROUND_RESULT;
+    await supabase.from('rooms').update({ correct_guesser_id: winnerId, phase: newPhase }).eq('code', code).then(({ error }) => {
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      setRoom(prev => (prev ? { ...prev, correct_guesser_id: winnerId, phase: newPhase } : prev));
+      setRemainingMs(0);
+      setSingleWinnerModalOpen(false);
+    });
   };
 
   // T-39: abre a modal de carta secreta (clique em 'Ver Mímica') SEM transicionar
@@ -1222,7 +1325,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
 
   const handleRoundResult = async (winnerId?: string | null) => {
     const activeId = getActivePlayerId(room.turn_order || [], room.current_turn_index || 0);
-    if (playerId !== activeId) return;
+    if (room.device_mode !== "single" && playerId !== activeId) return;
     const currentCard = cards.find(c => c.id === room.current_card_id) || null;
     const roundPoints = currentCard?.points ?? 1;
     let updatedPlayers = players;
@@ -1273,7 +1376,51 @@ export default function SalaPage({ params }: { params: { code: string } }) {
       if (gameOverErr) setError(gameOverErr.message);
       return;
     }
-    // Avanço para próximo turno controlado pelo ready-check (handleNextRoundReady).
+    // Modo single: sem ready-check — avança direto para ROLL_CATEGORY
+    // (próximo jogador, limpa carta/timer/correct_guesser_id/nextRoundReadyIds).
+    if (room.device_mode === 'single') {
+      const turnOrder = room.turn_order || [];
+      const nextIndex = turnOrder.length > 0 ? (room.current_turn_index + 1) % turnOrder.length : 0;
+      const { error: advanceErr } = await supabase
+        .from('rooms')
+        .update({
+          phase: GamePhase.ROLL_CATEGORY,
+          current_turn_index: nextIndex,
+          current_category: null,
+          category_roll_id: null,
+          category_roll_started_at: null,
+          current_card_id: 0,
+          timer_ends_at: null,
+          correct_guesser_id: null,
+        })
+        .eq('code', code)
+        .eq('phase', GamePhase.ROUND_RESULT);
+      if (advanceErr) {
+        console.error('Falha ao avançar para próxima rodada (single):', advanceErr);
+        setError(advanceErr.message);
+        return;
+      }
+      setNextRoundReadyIds(new Set());
+      clearCategoryFallbackTimer();
+      categoryRollRef.current = IDLE_CATEGORY_ROLL;
+      setCategoryRoll(IDLE_CATEGORY_ROLL);
+      setRoom(prev =>
+        prev
+          ? {
+              ...prev,
+              phase: GamePhase.ROLL_CATEGORY,
+              current_turn_index: nextIndex,
+              current_category: null,
+              category_roll_id: null,
+              category_roll_started_at: null,
+              current_card_id: 0,
+              timer_ends_at: null,
+              correct_guesser_id: null,
+            }
+          : prev,
+      );
+    }
+    // Modo multi: o avanço continua controlado pelo ready-check (handleNextRoundReady).
   };
 
   // Ready-check: marca o jogador atual como pronto para próxima rodada.
@@ -1316,70 +1463,10 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   // useEffect(() => {
   //   if (!room) return;
 
-  const handleGuessSubmit = async () => {
-    if (!room || room.device_mode === 'single') return;
-    if (isChecking || room.correct_guesser_id) return;
-
-    // TEAMS: restringe o acerto ao time adversário do mímico
-    if (room.mode === 'TEAMS') {
-      const activePlayerObj = players.find(p => p.id === activePlayerIdFromFsm);
-      const currentPlayerObj = players.find(p => p.id === playerId);
-      if (
-        activePlayerObj &&
-        currentPlayerObj &&
-        activePlayerObj.team &&
-        activePlayerObj.team === currentPlayerObj.team
-      ) {
-        setGuessError('Somente jogadores do time adversário podem acertar.');
-        return;
-      }
-    }
-
-    const currentCard = cards.find(c => c.id === room.current_card_id) || null;
-    const cardWord = currentCard?.palavra ?? '';
-    const normalizedGuess = normalizeGuess(guessInput);
-    const normalizedCard = normalizeGuess(cardWord);
-    setGuessInput('');
-    if (normalizedGuess === '' || normalizedGuess !== normalizedCard) {
-      setGuessError('Não é essa, tente novamente!');
-      setShakeGuess(true);
-      setTimeout(() => setShakeGuess(false), 500);
-      return;
-    }
-    setGuessError(null);
-    const points = currentCard?.points ?? 1;
-
-    // Claim atômico no banco (RPC). A requisição trava o input/botão
-    // contra duplo clique enquanto roda.
-    setIsChecking(true);
-    try {
-      const { won, winner_id } = await claimCorrectGuess(code, playerId, points);
-      if (won) {
-        setConfettiPoints(points);
-        setConfettiTrigger(prev => prev + 1);
-        // Estado local otimista: a sala passa para ROUND_RESULT com o acertador.
-        setRoom(prev =>
-          prev
-            ? { ...prev, correct_guesser_id: playerId, phase: GamePhase.ROUND_RESULT }
-            : prev,
-        );
-      } else if (winner_id && winner_id !== playerId) {
-        // Outro jogador acertou primeiro — feedback amigável, sem erro vermelho.
-        const winnerName = players.find(p => p.id === winner_id)?.name || 'alguém';
-        showToast(`Boa! Você também acertou, mas ${winnerName} foi mais rápido!`);
-      } else {
-        // Sala não estava mais em MIME_ACTIVE (timer encerrou antes, por exemplo).
-        showToast('A rodada já foi encerrada.');
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erro ao confirmar o acerto.');
-    } finally {
-      setIsChecking(false);
-    }
-  };
-
   const handleEndGame = async () => {
-    if (!isHost) return;
+    const activeId = getActivePlayerId(room.turn_order || [], room.current_turn_index || 0);
+    const canEndGame = isHost || (room.device_mode !== 'single' && playerId === activeId);
+    if (!canEndGame) return;
     const { error: roomErr } = await supabase
       .from('rooms')
       .update({ phase: GamePhase.GAME_OVER })
@@ -1515,6 +1602,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     const isTeams = room.mode === 'TEAMS';
     const leadersStage = isTeams && room.d20_stage === 'LEADERS';
     const orderStage = isTeams && room.d20_stage === 'ORDER';
+    const isSingle = room.device_mode === 'single';
 
     // Participants for this stage
     const leaderA = players.find(p => p.id === room.team_a_leader_id) || null;
@@ -1554,6 +1642,11 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     const myHasRolled = isMyD20Rolling || myRevealedD20 != null;
 
     const allRolled = participants.length > 0 && participants.every(p => getRevealedD20(p) != null);
+
+    // Single mode: find next player to roll (first without d20_roll)
+    const nextRoller = isSingle && !isTeams && !leadersStage && !orderStage
+      ? participants.find(p => getRevealedD20(p) === null)
+      : null;
 
     const sortedParticipants = [...participants].sort(
       (a, b) => (getRevealedD20(b) ?? -1) - (getRevealedD20(a) ?? -1),
@@ -1624,7 +1717,8 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             onAnimationComplete={handleD20AnimationComplete}
           />
 
-          {isParticipant ? (
+          {!isSingle && (
+            isParticipant ? (
             <button
               type="button"
               onClick={() => me && handleD20Roll(me)}
@@ -1643,10 +1737,39 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                   : 'Rolar d20'}
               </span>
             </button>
-          ) : (
-            <p className="font-body text-body-md text-on-surface-muted text-center">
-              {leadersStage ? 'Aguardando os líderes rolarem...' : 'Aguardando sua vez...'}
-            </p>
+            ) : (
+              <p className="font-body text-body-md text-on-surface-muted text-center">
+                {leadersStage ? 'Aguardando os líderes rolarem...' : 'Aguardando sua vez...'}
+              </p>
+            )
+          )}
+
+          {/* Single mode: roll for next player who hasn't rolled yet */}
+          {isSingle && !isTeams && !leadersStage && !orderStage && nextRoller && (
+            <div className="w-full flex flex-col gap-gutter-sm mt-2">
+              <div className="flex items-center justify-center gap-gutter-sm bg-surface-container rounded-full px-gutter-md py-gutter-xs">
+                <span className="font-label text-label-sm text-on-surface-muted">Vez de</span>
+                <span className="font-label text-label-sm font-bold text-purple">
+                  {nextRoller.name}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleD20Roll(nextRoller)}
+                disabled={isMyD20Rolling}
+                className={`state-change w-full inline-flex items-center justify-center gap-gutter-sm font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-b-4 transition-transform duration-100 active:translate-y-0.5 ${
+                  isMyD20Rolling
+                    ? 'bg-surface-container text-on-surface-muted border-outline cursor-default'
+                    : 'bg-purple text-on-purple border-purple-shadow hover:opacity-95'
+                }`}
+              >
+                <span>
+                  {isMyD20Rolling
+                    ? 'Rolando...'
+                    : `Rolar d20 para ${nextRoller.name}`}
+                </span>
+              </button>
+            </div>
           )}
         </section>
 
@@ -1786,7 +1909,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-label text-label-sm text-on-surface-muted">
-                {activePlayer?.team ? `Time ${activePlayer.team}` : 'Modo Solo'}
+                {activePlayer?.team ? `Time ${activePlayer.team}` : 'Free for All'}
               </span>
               <h2 className="font-headline text-headline-md text-on-surface truncate">
                 {activePlayer ? `Vez de ${activePlayer.name}!` : 'Vez do Mímico!'}
@@ -1894,6 +2017,16 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const renderMIMEActive = () => {
     const isSingle = room.device_mode === 'single';
     const isMimePlayer = !isSingle && playerId === activePlayerIdFromFsm;
+    const canGuess =
+      !isSingle &&
+      !isMimePlayer &&
+      (room.mode === 'TEAMS'
+        ? (() => {
+            const activeObj = players.find(p => p.id === activePlayerIdFromFsm);
+            const meObj = players.find(p => p.id === playerId);
+            return !!activeObj && !!meObj && activeObj.team != null && meObj.team === activeObj.team;
+          })()
+        : true);
     const currentCard = cards.find(c => c.id === room.current_card_id) || null;
     const cardPoints = currentCard?.points ?? 1;
     const isNoTimer = room.timer_duration_sec === 0;
@@ -1902,6 +2035,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     const showCardFace = isSingle ? singleCardRevealed : isMimePlayer;
 
     return (
+      <>
       <div className="bg-surface-elevated border-2 border-outline rounded-card p-gutter-lg shadow-card space-y-4">
         <h2 className="font-headline text-title-lg text-on-surface truncate">
           {isSingle
@@ -1957,42 +2091,27 @@ export default function SalaPage({ params }: { params: { code: string } }) {
 
         {!isSingle && !isMimePlayer && (
           <div className="w-full space-y-1.5">
-            <input
-              type="text"
-              value={guessInput}
-              disabled={isChecking}
-              onChange={e => {
-                setGuessInput(e.target.value);
-                if (guessError) setGuessError(null);
-              }}
-              onKeyDown={e => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void handleGuessSubmit();
-                }
-              }}
-              placeholder="Digite o seu palpite da palavra..."
-              className="w-full px-4 py-2.5 rounded-2xl bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none transition disabled:opacity-60"
-            />
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleGuessSubmit()}
-                disabled={isChecking}
-                className="flex-1 py-2.5 rounded-2xl bg-success text-white font-label text-label-lg border-2 border-on-surface shadow-button active:translate-y-0.5 active:shadow-none transition disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {isChecking ? 'Verificando…' : 'Conferir'}
-              </button>
-              {guessError && (
-                <span
-                  className={`text-sm font-semibold text-cat-pessoa whitespace-nowrap ${
-                    shakeGuess ? 'animate-shake' : ''
-                  }`}
+            {canGuess && (
+              <div className="w-full space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleAcerteiMulti()}
+                  disabled={isChecking}
+                  className="flex-1 py-2.5 rounded-2xl bg-success text-white font-label text-label-lg border-2 border-on-surface shadow-button active:translate-y-0.5 active:shadow-none transition disabled:opacity-60 disabled:cursor-not-allowed h-full overflow-hidden"
                 >
-                  {guessError}
-                </span>
-              )}
-            </div>
+                  <span>{isChecking ? 'Verificando…' : 'Acertei!'}</span>
+                </button>
+              </div>
+            )}
+            {canGuess && (
+              <span
+                className="text-sm font-semibold text-cat-pessoa whitespace-nowrap ${
+                  shakeGuess ? 'animate-shake' : ''
+                }"
+              >
+                {guessError}
+              </span>
+            )}
           </div>
         )}
 
@@ -2017,17 +2136,62 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         )}
 
         {!isSingle ? isMimePlayer : (isHost && singleRoundStarted) && (
-          <div className="bottom-action-bar">
+          <div className="bottom-action-bar flex gap-2">
             <button
               type="button"
               onClick={handleTimerEnd}
               className="state-change w-full py-3.5 rounded-2xl bg-primary text-white font-label text-label-lg border-b-4 border-primary-shadow hover:bg-primary-hover active:translate-y-0.5 transition"
             >
-              Encerrar rodada
+              Encerrar mímica
             </button>
+            {isSingle && (
+              <button
+                type="button"
+                onClick={handleAcertei}
+                disabled={singleWinnerModalOpen || room.correct_guesser_id != null}
+                className="state-change w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-label text-label-lg border-b-4 border-emerald-600 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                Acertei!
+              </button>
+            )}
           </div>
         )}
       </div>
+      {singleWinnerModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-surface-elevated rounded-card border-2 border-outline shadow-card p-gutter-lg w-full max-w-sm flex flex-col gap-gutter-md">
+            <h2 className="font-headline text-title-lg text-on-surface text-center">
+              Quem acertou?
+            </h2>
+            <div className="flex flex-col gap-gutter-sm max-h-64 overflow-y-auto">
+              {players.filter(p => p.id !== activePlayer?.id).map(p => {
+                const avatarItem = avatars.find(a => a.key === Number(p.avatar ?? 0));
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => void handleWinnerSelected(p.id)}
+                    className="flex items-center gap-gutter-sm p-3 rounded-xl bg-surface border border-outline hover:bg-surface-container transition text-left"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
+                      {avatarItem ? <img src={avatarItem.src} alt={avatarItem.label} className="w-full h-full object-contain p-1" /> : null}
+                    </div>
+                    <span className="font-bold text-on-surface truncate">{p.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={handleCancelAcertei}
+              className="state-change w-full py-2.5 rounded-xl bg-surface-container text-on-surface font-label text-label-lg border-2 border-outline hover:bg-surface transition"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+      </>
     );
   };
 
@@ -2051,21 +2215,26 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                 </h1>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-container border border-outline font-mono text-sm font-bold tracking-widest uppercase text-on-surface">
-                  {code}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  aria-label="Compartilhar sala"
-                  className="w-9 h-9 rounded-full bg-surface-elevated border border-outline shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container transition"
-                >
-                  <Share className="w-4 h-4" />
-                </button>
+                {room.device_mode !== 'single' && (
+                  <>
+                    <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface-container border border-outline font-mono text-sm font-bold tracking-widest uppercase text-on-surface">
+                      {code}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      aria-label="Compartilhar sala"
+                      className="w-9 h-9 rounded-full bg-surface-elevated border border-outline shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container transition"
+                    >
+                      <Share className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
               </div>
             </header>
 
-            {/* 2. QR Code & Invite Card */}
+            {/* 2. QR Code & Invite Card (oculto no modo 1 celular) */}
+            {room.device_mode !== 'single' && (
             <section className="bg-surface-elevated rounded-3xl border border-outline shadow-card p-4 flex items-center gap-4">
               <div className="p-2 bg-white rounded-2xl border border-outline shrink-0">
                 <QRCodeSVG value={roomUrl} size={96} />
@@ -2093,6 +2262,39 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                 </button>
               </div>
             </section>
+          )}
+
+            {room.device_mode === 'single' && (
+              <div className="bg-surface-elevated rounded-2xl border border-outline shadow-card p-4 flex flex-col gap-3 mb-4">
+                <button
+                  type="button"
+                  onClick={() => setShowAddPlayer(true)}
+                  className="w-full py-2.5 px-4 rounded-xl bg-primary text-white font-bold transition"
+                >
+                  Adicionar jogador
+                </button>
+                {showAddPlayer && (
+                  <div className="flex flex-col gap-2">
+                    <input
+                      type="text"
+                      value={newPlayerName}
+                      onChange={(e) => setNewPlayerName(e.target.value)}
+                      placeholder="Nome do jogador"
+                      className="w-full px-3 py-2 rounded-xl border border-outline bg-surface-elevated text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <AvatarPicker selectedKey={newPlayerAvatar} onChange={setNewPlayerAvatar} />
+                    <button
+                      type="button"
+                      onClick={handleAddLocalPlayer}
+                      className="w-full py-2.5 px-4 rounded-full bg-primary text-white font-bold"
+                      disabled={!newPlayerName.trim() || newPlayerAvatar === null}
+                    >
+                      Adicionar
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 4. Jogadores na sala */}
             <section className="flex flex-col gap-3">
@@ -2429,8 +2631,9 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         const timedOutWithoutWinner =
           !correctGuesser &&
           room.timer_duration_sec > 0 &&
-          timerEndsAtMs != null &&
-          Date.now() + 1500 >= timerEndsAtMs;
+          (timerEndsAtMs != null
+            ? Date.now() + 1500 >= timerEndsAtMs
+            : true); // manual "Encerrar mímica" zera timer_ends_at → sem vencedor
         const noWinnerBanner = (
           <div className="flex flex-col items-center justify-center py-4 px-4 rounded-2xl border-2 border-red-400 bg-red-50 -rotate-1 shadow-sm">
             <span className="font-display font-extrabold text-2xl sm:text-3xl text-red-600 tracking-wide drop-shadow-sm text-center">
@@ -2500,6 +2703,16 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             )}
 
             {/* Ready-check button - TODOS os jogadores veem e clicam */}
+            {room.device_mode === 'single' ? (
+              <button
+                type="button"
+                onClick={() => handleRoundResult(correctGuesser ? correctGuesser.id : selectedGuesserId ?? null)}
+                className="w-full py-3 rounded-lg text-white font-bold transition bg-primary hover:bg-primary-shadow border-b-4 border-primary-shadow"
+              >
+                Próxima rodada
+              </button>
+            ) : (
+              <>
             <button
               type="button"
               onClick={() => handleNextRoundReady(correctGuesser ? correctGuesser.id : selectedGuesserId ?? null)}
@@ -2526,14 +2739,16 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                 }).join(', ')}
               </div>
             )}
+              </>
+            )}
 
-            {isHost && (
+            {(isHost || (room.device_mode !== 'single' && playerId === activePlayerIdFromFsm)) && (
               <button
                 type="button"
                 onClick={handleEndGame}
                 className="w-full py-2 rounded-lg border outline text-sm font-semibold hover:bg-surface-container transition"
               >
-                Encerrar jogo e ver pódio
+                Encerrar / Ver pódio
               </button>
             )}
           </div>
