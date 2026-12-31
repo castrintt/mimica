@@ -1,31 +1,58 @@
 'use client';
 
-import { motion } from 'motion/react';
+import dynamic from 'next/dynamic';
+import type { DiceRollPhase } from '@/lib/types';
 
-interface D20DieProps {
-  /** Rolled value (1-20), or null while waiting. */
+const ThreeDiceCanvas = dynamic(
+  () => import('./ThreeDiceCanvas').then((m) => m.ThreeDiceCanvas),
+  { ssr: false },
+);
+
+export interface D20DieProps {
+  rollId?: string | null;
+  startedAt?: number | null;
+  phase: DiceRollPhase;
   value: number | null;
-  /** True while the roll animation plays. */
-  isRolling?: boolean;
-  /** Preserved across renders for shared-layout transitions. */
+  onAnimationComplete?: (rollId: string, targetValue: number) => void;
   layoutId?: string;
 }
 
 /**
- * Animated d20 die using motion spring physics (stiffness 150, damping 20).
+ * Real 3D icosahedron d20 die powered by Three.js + cannon-es physics.
  */
-export function D20Die({ value, isRolling = false, layoutId = 'd20-die' }: D20DieProps) {
+export function D20Die({
+  rollId = null,
+  startedAt = null,
+  phase,
+  value,
+  onAnimationComplete,
+}: D20DieProps) {
+  let ariaLabel = 'Dado d20 pronto para rolar';
+  if (phase === 'rolling') {
+    ariaLabel = 'Dado d20 girando...';
+  } else if (phase === 'revealed' && value != null) {
+    ariaLabel = `Resultado do d20: ${value}`;
+  }
+
   return (
-    <motion.div
-      layoutId={layoutId}
-      className="w-24 h-24 rounded-card bg-surface-elevated border-2 border-outline-strong shadow-card flex flex-col items-center justify-center select-none"
-      animate={{ rotate: isRolling ? 360 : 0, scale: isRolling ? 1.15 : 1 }}
-      transition={{ type: 'spring', stiffness: 150, damping: 20 }}
+    <div
+      className="relative flex items-center justify-center w-48 h-48 rounded-full bg-cat-dificil-tint select-none"
+      role="img"
+      aria-label={ariaLabel}
     >
-      <span className="text-3xl font-mono font-bold text-on-surface leading-none">
-        {value ?? '?'}
-      </span>
-      <span className="text-[10px] uppercase tracking-widest text-on-surface-muted mt-1">d20</span>
-    </motion.div>
+      <ThreeDiceCanvas
+        kind="d20"
+        rollId={rollId}
+        startedAt={startedAt}
+        phase={phase}
+        value={value}
+        size={184}
+        onAnimationComplete={
+          onAnimationComplete
+            ? (id, target) => onAnimationComplete(id, target as number)
+            : undefined
+        }
+      />
+    </div>
   );
 }

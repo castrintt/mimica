@@ -1,5 +1,5 @@
 import supabase from './supabase';
-import type { Room, Player } from './types';
+import type { Room, DeviceMode, RoomMode } from './types';
 
 const CHARSET = 'ABCDEFGHJKMPTNRZYXWVBDSVZC';
 
@@ -22,13 +22,23 @@ function ensurePlayerId(): string {
   return id;
 }
 
+function createFreshPlayerId(): string {
+  const id = crypto.randomUUID();
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem('playerId', id);
+  }
+  return id;
+}
+
 export async function createRoom(
   hostName: string,
   avatarIndex: number,
   roomName?: string,
+  options?: { device_mode?: DeviceMode; goal_score?: number; mode?: RoomMode; timer_duration_sec?: number },
 ): Promise<{ code: string; roomName: string } | null> {
-  // 1. Ensure stable playerId (uuid) persisted in localStorage
-  const playerId = ensurePlayerId();
+  // 1. Generate a fresh playerId (uuid) and persist in localStorage so creating a new room
+  // never collides with an existing row in players from a previous room.
+  const playerId = createFreshPlayerId();
   const avatarStr = String(avatarIndex);
 
   // 2. Validate room name length (max 20 chars)
@@ -40,18 +50,22 @@ export async function createRoom(
   // 3. Insert room with host_id = null (FK will be satisfied later)
   const generatedCode = generateRoomCode();
   const finalRoomName = trimmedRoomName || generatedCode;
+  const timerDurationSec = options?.timer_duration_sec ?? 60;
+  const goalScore = options?.goal_score ?? 15;
   const { error: roomError, data: roomData } = await supabase.from('rooms').insert({
     code: generatedCode,
     name: finalRoomName,
     host_id: null,
-    mode: 'SOLO',
+    mode: options?.mode ?? 'SOLO',
     phase: 'LOBBY',
     turn_order: [],
     current_turn_index: 0,
     current_card_id: 0,
-    current_category: 'Pessoa',
-    timer_duration_sec: 60,
-    timer_ends_at: new Date(Date.now() + 60 * 1000).toISOString(),
+    current_category: null,
+    timer_duration_sec: timerDurationSec,
+    timer_ends_at: timerDurationSec > 0 ? new Date(Date.now() + timerDurationSec * 1000).toISOString() : null,
+    goal_score: goalScore,
+    device_mode: options?.device_mode ?? 'multi',
     used_card_ids: [],
     created_at: new Date().toISOString(),
   }).select('code').single();
@@ -127,4 +141,31 @@ export async function getRoom(roomCode: string) {
   const { data, error } = await supabase.from('rooms').select('*').eq('code', roomCode).single();
   if (error || !data) return null;
   return data as unknown as Room;
+}
+
+/**
+ * Chama a RPC `claim_correct_guess(p_room_code, p_player_id, p_points)`
+ * que atomicamente:
+ *   - grava correct_guesser_id e phase=ROUND_RESULT na sala,
+ *   - credita os pontos do vencedor (GREATEST(points, 0)),
+ *   - retorna { won, winner_id }.
+ */
+export async function claimCorrectGuess(
+  roomCode: string,
+  playerId: string,
+  points: number,
+): Promise<{ won: boolean; winner_id: string | null }> {
+  const { data, error } = await supabase.rpc('claim_correct_guess', {
+    p_room_code: roomCode,
+    p_player_id: playerId,
+    p_points: points,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+  const result = (data ?? {}) as { won?: boolean; winner_id?: string | null };
+  return {
+    won: Boolean(result.won),
+    winner_id: result.winner_id ?? null,
+  };
 }
