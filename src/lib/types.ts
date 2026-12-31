@@ -1,6 +1,6 @@
 export type RoomCode = string;
 
-export type RoomCategory = 'Pessoa' | 'Objeto' | 'Acao' | 'Lazer' | 'Dificil' | 'Livre';
+export type RoomCategory = 'Pessoa' | 'Objeto' | 'Acao' | 'Lazer' | 'Dificil' | 'Livre' | 'Filme';
 
 export type RoomMode = 'SOLO' | 'TEAMS';
 

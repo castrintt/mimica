@@ -28,6 +28,7 @@ const CAT_META: Record<RoomCategory, { letter: string; label: string; bg: string
   Lazer: { letter: 'L', label: 'LAZER', bg: '#F59E0B', shade: '#B45309' },
   Dificil: { letter: 'D', label: 'DIFÍCIL', bg: '#EC4899', shade: '#BE185D' },
   Filme: { letter: 'F', label: 'FILME', bg: '#06B6D4', shade: '#0E7490' },
+  Livre: { letter: 'V', label: 'LIVRE', bg: '#A78BFA', shade: '#6C5CE7' },
 };
 
 // BoxGeometry material order: +x, -x, +y, -y, +z, -z
@@ -48,6 +49,7 @@ const CATEGORY_TARGET_EULER: Record<RoomCategory, THREE.Euler> = {
   Lazer: new THREE.Euler(0, Math.PI / 2, 0),
   Dificil: new THREE.Euler(Math.PI / 2, 0, 0),
   Filme: new THREE.Euler(-Math.PI / 2, 0, 0),
+  Livre: new THREE.Euler(Math.PI, 0, 0),
 };
 
 // Subtle alternating purple shades matching the Stitch palette
