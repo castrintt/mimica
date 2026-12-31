@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createRoom, joinRoom } from '@/lib/room';
 import { AvatarPicker } from '@/components/AvatarPicker';
 import { QRCodeSVG } from 'qrcode.react';
+import LoadingOverlay from '@/components/LoadingOverlay';
 
 type Step = 'home' | 'create' | 'join' | 'created';
 
@@ -39,6 +40,10 @@ export default function Home() {
   // toast
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // overlay de carregamento para ações do usuário
+  const [actionCount, setActionCount] = useState(0);
+  const [actionLabel, setActionLabel] = useState<string>('');
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -81,6 +86,7 @@ export default function Home() {
   if (step === 'home') {
     return (
       <div className="surface-enter flex-1 flex flex-col justify-between gap-gutter-lg py-gutter-sm">
+        <LoadingOverlay show={actionCount > 0} label={actionLabel} />
         <div className="flex-1 flex flex-col justify-center gap-gutter-lg">
           {/* Playful Brand Logo */}
           <div className="flex flex-col items-center text-center gap-gutter-sm">
@@ -151,6 +157,7 @@ export default function Home() {
   if (step === 'create') {
     return (
       <main className="surface-enter flex-1 p-6 flex flex-col items-center">
+        <LoadingOverlay show={actionCount > 0} label={actionLabel} />
         <h1 className="title-playful text-3xl font-bold tracking-wide text-primary text-center mb-6">
           Criar Sala
         </h1>
@@ -347,6 +354,8 @@ export default function Home() {
                 showToast('Nome do jogador é obrigatório');
                 return;
               }
+              setActionCount(c => c + 1);
+              setActionLabel('Criando sala...');
               try {
                 const result = await createRoom(playerName.trim(), avatarIndex, roomName.trim(), {
                   device_mode: deviceMode,
@@ -366,6 +375,8 @@ export default function Home() {
                 }
               } catch (e) {
                 showToast(e instanceof Error ? e.message : 'Erro ao criar sala');
+              } finally {
+                setActionCount(c => c - 1);
               }
             }}
             className="state-change w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
@@ -392,6 +403,7 @@ export default function Home() {
   if (step === 'join') {
     return (
       <main className="surface-enter flex-1 p-6 flex flex-col items-center">
+        <LoadingOverlay show={actionCount > 0} label={actionLabel} />
         <h1 className="title-playful text-3xl font-bold tracking-wide text-primary text-center mb-6">
           Entrar em uma Sala
         </h1>
@@ -438,12 +450,18 @@ export default function Home() {
                 showToast('Nome do jogador é obrigatório');
                 return;
               }
-              const result = await joinRoom(c, joinName.trim(), joinAvatarIndex);
-              if (!result) {
-                showToast('Sala não encontrada');
-                return;
+              setActionCount(prev => prev + 1);
+              setActionLabel('Entrando na sala...');
+              try {
+                const result = await joinRoom(c, joinName.trim(), joinAvatarIndex);
+                if (!result) {
+                  showToast('Sala não encontrada');
+                  return;
+                }
+                router.push(`/sala/${c}`);
+              } finally {
+                setActionCount(prev => prev - 1);
               }
-              router.push(`/sala/${c}`);
             }}
             className="state-change w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-primary-shadow transition border-b-4 border-primary-shadow"
           >
@@ -470,6 +488,7 @@ export default function Home() {
     const url = typeof window !== 'undefined' ? `${window.location.origin}/sala/${createdCode}` : '';
     return (
       <main className="flex-1 p-8 flex flex-col items-center gap-4">
+        <LoadingOverlay show={actionCount > 0} label={actionLabel} />
         <h1 className="text-xl font-display">Sala criada</h1>
         <div className="text-4xl font-mono font-bold tracking-widest">{createdCode}</div>
         <div className="p-2 bg-white border outline-strong rounded-card">

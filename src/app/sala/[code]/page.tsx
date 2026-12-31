@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import LoadingOverlay from '@/components/LoadingOverlay';
 import Link from 'next/link';
 import supabase from '@/lib/supabase';
 import { Menu, X, CopyIcon, Share2, Share, Copy, Check, Clock, Play, Crown, Dice1 as Dice } from 'lucide-react';
@@ -121,6 +122,16 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     setTimeout(() => setToast(null), 2500);
   };
 
+  const runAction = async (label: string, fn: () => unknown | Promise<unknown>) => {
+    setActionCount(c => c + 1);
+    setActionLabel(label);
+    try {
+      await fn();
+    } finally {
+      setActionCount(c => Math.max(0, c - 1));
+    }
+  };
+
   // Local UI animation states (serverRoll decoupled from displayedRoll)
   const [categoryRoll, setCategoryRoll] = useState<DiceRollState<RoomCategory>>(IDLE_CATEGORY_ROLL);
   const categoryRollRef = useRef<DiceRollState<RoomCategory>>(IDLE_CATEGORY_ROLL);
@@ -137,6 +148,9 @@ export default function SalaPage({ params }: { params: { code: string } }) {
   const [selectedGuesserId, setSelectedGuesserId] = useState<string | null>(null);
   const [nextRoundReadyIds, setNextRoundReadyIds] = useState<Set<string>>(new Set());
   const [copiedLink, setCopiedLink] = useState(false);
+  const [actionCount, setActionCount] = useState(0);
+  const [actionLabel, setActionLabel] = useState<string>('');
+
   const [guessInput, setGuessInput] = useState('');
   // Trava o input/botão Conferir durante a requisição atômica (contra duplo clique)
   const [isChecking, setIsChecking] = useState(false);
@@ -1190,7 +1204,16 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     if (room.mode === 'TEAMS') {
       const activeObj = players.find(p => p.id === activePlayerIdFromFsm);
       const meObj = players.find(p => p.id === playerId);
-      if (!activeObj || !meObj || activeObj.team != null && meObj.team != activeObj.team) return;
+      // Opção B: só o time oposto ao do mímico pode reivindicar o acerto;
+      // bloqueia se algum player não tiver time definido ou se for o mesmo time do mímico.
+      if (
+        !activeObj ||
+        !meObj ||
+        activeObj.team == null ||
+        meObj.team == null ||
+        meObj.team === activeObj.team
+      )
+        return;
     }
     const currentCard = cards.find(c => c.id === room.current_card_id) || null;
     const points = currentCard?.points ?? 1;
@@ -1552,7 +1575,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                   className={`text-xs px-2 py-1 rounded border ${
                     player.team === 'A' ? 'bg-primary text-white' : 'bg-surface border outline'
                   }`}
-                  onClick={() => handleAssignTeam(player.id, 'A')}
+                  onClick={() => void runAction('Entrando no time A...', () => handleAssignTeam(player.id, 'A'))}
                 >
                   A
                 </button>
@@ -1560,7 +1583,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                   className={`text-xs px-2 py-1 rounded border ${
                     player.team === 'B' ? 'bg-secondary text-white' : 'bg-surface border outline'
                   }`}
-                  onClick={() => handleAssignTeam(player.id, 'B')}
+                  onClick={() => void runAction('Entrando no time B...', () => handleAssignTeam(player.id, 'B'))}
                 >
                   B
                 </button>
@@ -1721,7 +1744,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             isParticipant ? (
             <button
               type="button"
-              onClick={() => me && handleD20Roll(me)}
+              onClick={() => void runAction('Rolar dado...', () => me && handleD20Roll(me))}
               disabled={!me || myHasRolled}
               className={`state-change w-full inline-flex items-center justify-center gap-gutter-sm font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-b-4 transition-transform duration-100 active:translate-y-0.5 ${
                 me && !myHasRolled
@@ -1755,7 +1778,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
               </div>
               <button
                 type="button"
-                onClick={() => handleD20Roll(nextRoller)}
+                onClick={() => void runAction('Rolar dado...', () => handleD20Roll(nextRoller))}
                 disabled={isMyD20Rolling}
                 className={`state-change w-full inline-flex items-center justify-center gap-gutter-sm font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-b-4 transition-transform duration-100 active:translate-y-0.5 ${
                   isMyD20Rolling
@@ -1979,7 +2002,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
           {!isCategoryRolling && revealedCategory != null && !mimeSecretModalOpen ? (
             <button
               type="button"
-              onClick={room.device_mode !== 'single' ? handleVerMimica : handleStartMime}
+              onClick={() => void runAction('Abrindo mímica...', room.device_mode !== 'single' ? handleVerMimica : handleStartMime)}
               disabled={!canActCategory}
               className={`state-change w-full inline-flex items-center justify-center gap-gutter-sm font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-b-4 transition-transform duration-100 active:translate-y-0.5 ${
                 canActCategory
@@ -1992,7 +2015,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
           ) : (
             <button
               type="button"
-              onClick={handleCategoryRoll}
+              onClick={() => void runAction('Rolando categoria...', handleCategoryRoll)}
               disabled={!canActCategory || isCategoryRolling}
               className={`state-change w-full inline-flex items-center justify-center gap-gutter-sm font-label text-label-lg px-gutter-lg py-gutter-md rounded-lg border-b-4 transition-transform duration-100 active:translate-y-0.5 ${
                 canActCategory && !isCategoryRolling
@@ -2024,7 +2047,14 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         ? (() => {
             const activeObj = players.find(p => p.id === activePlayerIdFromFsm);
             const meObj = players.find(p => p.id === playerId);
-            return !!activeObj && !!meObj && activeObj.team != null && meObj.team === activeObj.team;
+            // Opção B: só o time oposto ao do mímico pode acertar; ambos precisam de time definido
+            return (
+              !!activeObj &&
+              !!meObj &&
+              activeObj.team != null &&
+              meObj.team != null &&
+              meObj.team !== activeObj.team
+            );
           })()
         : true);
     const currentCard = cards.find(c => c.id === room.current_card_id) || null;
@@ -2095,7 +2125,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
               <div className="w-full space-y-1.5">
                 <button
                   type="button"
-                  onClick={() => void handleAcerteiMulti()}
+                  onClick={() => void runAction('Confirmando acerto...', handleAcerteiMulti)}
                   disabled={isChecking}
                   className="flex-1 py-2.5 rounded-2xl bg-success text-white font-label text-label-lg border-2 border-on-surface shadow-button active:translate-y-0.5 active:shadow-none transition disabled:opacity-60 disabled:cursor-not-allowed h-full overflow-hidden"
                 >
@@ -2128,7 +2158,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         {isSingle && waitingSingleStart && singleCardRevealed && (
           <button
             type="button"
-            onClick={handleStartSingleTimer}
+            onClick={() => void runAction('Iniciando mímica...', handleStartSingleTimer)}
             className="state-change w-full py-3.5 rounded-2xl bg-success text-white font-label text-label-lg border-b-4 border-success-shadow hover:opacity-95 active:translate-y-0.5 transition"
           >
             Entendi, esconder carta e começar
@@ -2139,15 +2169,15 @@ export default function SalaPage({ params }: { params: { code: string } }) {
           <div className="bottom-action-bar flex gap-2">
             <button
               type="button"
-              onClick={handleTimerEnd}
-              className="state-change w-full py-3.5 rounded-2xl bg-primary text-white font-label text-label-lg border-b-4 border-primary-shadow hover:bg-primary-hover active:translate-y-0.5 transition"
+              onClick={() => void runAction('Encerrando mímica...', handleTimerEnd)}
+              className="state-change w-full py-3.5 px-3 rounded-2xl bg-primary text-white font-label text-label-lg border-b-4 border-primary-shadow hover:bg-primary-hover active:translate-y-0.5 transition"
             >
               Encerrar mímica
             </button>
             {isSingle && (
               <button
                 type="button"
-                onClick={handleAcertei}
+                onClick={() => void runAction('Confirmando acerto...', handleAcertei)}
                 disabled={singleWinnerModalOpen || room.correct_guesser_id != null}
                 className="state-change w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-label text-label-lg border-b-4 border-emerald-600 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
@@ -2170,7 +2200,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => void handleWinnerSelected(p.id)}
+                    onClick={() => void runAction('Registrando acerto...', () => handleWinnerSelected(p.id))}
                     className="flex items-center gap-gutter-sm p-3 rounded-xl bg-surface border border-outline hover:bg-surface-container transition text-left"
                   >
                     <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center overflow-hidden shrink-0">
@@ -2183,7 +2213,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             </div>
             <button
               type="button"
-              onClick={handleCancelAcertei}
+              onClick={() => void runAction('Cancelando...', handleCancelAcertei)}
               className="state-change w-full py-2.5 rounded-xl bg-surface-container text-on-surface font-label text-label-lg border-2 border-outline hover:bg-surface transition"
             >
               Cancelar
@@ -2222,7 +2252,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                     </span>
                     <button
                       type="button"
-                      onClick={handleShare}
+                      onClick={() => void runAction('Compartilhando...', handleShare)}
                       aria-label="Compartilhar sala"
                       className="w-9 h-9 rounded-full bg-surface-elevated border border-outline shadow-sm flex items-center justify-center text-on-surface hover:bg-surface-container transition"
                     >
@@ -2245,7 +2275,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                 </p>
                 <button
                   type="button"
-                  onClick={handleCopyLink}
+                  onClick={() => void runAction('Copiando link...', handleCopyLink)}
                   className="state-change w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition active:translate-y-0.5"
                 >
                   {copiedLink ? (
@@ -2285,7 +2315,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                     <AvatarPicker selectedKey={newPlayerAvatar} onChange={setNewPlayerAvatar} />
                     <button
                       type="button"
-                      onClick={handleAddLocalPlayer}
+                      onClick={() => void runAction('Adicionando jogador...', handleAddLocalPlayer)}
                       className="w-full py-2.5 px-4 rounded-full bg-primary text-white font-bold"
                       disabled={!newPlayerName.trim() || newPlayerAvatar === null}
                     >
@@ -2360,7 +2390,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                                     type="button"
                                     onClick={e => {
                                       e.stopPropagation();
-                                      handleAssignTeam(player.id, 'B');
+                                      void runAction('Entrando no time B...', () => handleAssignTeam(player.id, 'B'));
                                     }}
                                     className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 hover:bg-red-200 transition shrink-0"
                                     title="Mover para Time B"
@@ -2441,7 +2471,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                                     type="button"
                                     onClick={e => {
                                       e.stopPropagation();
-                                      handleAssignTeam(player.id, 'A');
+                                      void runAction('Entrando no time A...', () => handleAssignTeam(player.id, 'A'));
                                     }}
                                     className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 transition shrink-0"
                                     title="Mover para Time A"
@@ -2531,7 +2561,9 @@ export default function SalaPage({ params }: { params: { code: string } }) {
                               type="button"
                               disabled={!isHost}
                               onClick={() =>
-                                handleAssignTeam(player.id, player.team === 'A' ? 'B' : 'A')
+                                void runAction('Alternando time...', () =>
+                                  handleAssignTeam(player.id, player.team === 'A' ? 'B' : 'A')
+                                )
                               }
                               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold transition ${
                                 player.team === 'B'
@@ -2559,7 +2591,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
               <div className="max-w-lg mx-auto">
                 <button
                   type="button"
-                  onClick={startGame}
+                  onClick={() => void runAction('Iniciando partida...', startGame)}
                   disabled={!isHost}
                   className={`state-change w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl text-white font-bold transition border-b-4 ${
                     isHost
@@ -2589,7 +2621,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             {renderActivePlayerHighlight()}
             <div className="mt-4">
               <button
-                onClick={handleStartTurn}
+                onClick={() => void runAction('Começando turno...', handleStartTurn)}
                 disabled={!canStartTurn}
                 className={`w-full py-3 rounded-lg text-white font-bold transition border-b-4 ${
                   canStartTurn
@@ -2706,7 +2738,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             {room.device_mode === 'single' ? (
               <button
                 type="button"
-                onClick={() => handleRoundResult(correctGuesser ? correctGuesser.id : selectedGuesserId ?? null)}
+                onClick={() => void runAction('Finalizando rodada...', () => handleRoundResult(correctGuesser ? correctGuesser.id : selectedGuesserId ?? null))}
                 className="w-full py-3 rounded-lg text-white font-bold transition bg-primary hover:bg-primary-shadow border-b-4 border-primary-shadow"
               >
                 Próxima rodada
@@ -2715,7 +2747,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
               <>
             <button
               type="button"
-              onClick={() => handleNextRoundReady(correctGuesser ? correctGuesser.id : selectedGuesserId ?? null)}
+              onClick={() => void runAction('Próxima rodada...', () => handleNextRoundReady(correctGuesser ? correctGuesser.id : selectedGuesserId ?? null))}
               disabled={hasConfirmed || allConfirmed}
               className={`w-full py-3 rounded-lg text-white font-bold transition ${
                 hasConfirmed || allConfirmed
@@ -2745,7 +2777,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             {(isHost || (room.device_mode !== 'single' && playerId === activePlayerIdFromFsm)) && (
               <button
                 type="button"
-                onClick={handleEndGame}
+                onClick={() => void runAction('Encerrando jogo...', handleEndGame)}
                 className="w-full py-2 rounded-lg border outline text-sm font-semibold hover:bg-surface-container transition"
               >
                 Encerrar / Ver pódio
@@ -2781,7 +2813,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             </div>
             <button
               type="button"
-              onClick={handleGameOverReset}
+              onClick={() => void runAction('Resetando jogo...', handleGameOverReset)}
               disabled={!isHost}
               className={`state-change w-full py-3.5 rounded-2xl font-label text-label-lg text-white transition border-b-4 ${
                 isHost
@@ -2948,7 +2980,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
               {mimeSecretRevealed && (
                 <button
                   type="button"
-                  onClick={handleMimeReady}
+                  onClick={() => void runAction('Preparando mímica...', handleMimeReady)}
                   className="state-change w-full py-3.5 rounded-2xl bg-primary text-white font-label text-label-lg border-b-4 border-primary-shadow hover:bg-primary-hover active:translate-y-0.5 transition"
                 >
                   Começar Mímica
@@ -2960,7 +2992,10 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         )
       )}
 
-      <div key={room.phase} className="surface-enter">{renderPhase()}</div>
+      <div key={room.phase} className="surface-enter">
+        <LoadingOverlay show={actionCount > 0} label={actionLabel} />
+        {renderPhase()}
+      </div>
     </main>
   );
 }
