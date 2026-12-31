@@ -34,7 +34,7 @@ export async function createRoom(
   hostName: string,
   avatarIndex: number,
   roomName?: string,
-  options?: { device_mode?: DeviceMode; goal_score?: number; mode?: RoomMode },
+  options?: { device_mode?: DeviceMode; goal_score?: number; mode?: RoomMode; timer_duration_sec?: number },
 ): Promise<{ code: string; roomName: string } | null> {
   // 1. Generate a fresh playerId (uuid) and persist in localStorage so creating a new room
   // never collides with an existing row in players from a previous room.
@@ -50,6 +50,8 @@ export async function createRoom(
   // 3. Insert room with host_id = null (FK will be satisfied later)
   const generatedCode = generateRoomCode();
   const finalRoomName = trimmedRoomName || generatedCode;
+  const timerDurationSec = options?.timer_duration_sec ?? 60;
+  const goalScore = options?.goal_score ?? 15;
   const { error: roomError, data: roomData } = await supabase.from('rooms').insert({
     code: generatedCode,
     name: finalRoomName,
@@ -60,9 +62,9 @@ export async function createRoom(
     current_turn_index: 0,
     current_card_id: 0,
     current_category: null,
-    timer_duration_sec: 60,
-    timer_ends_at: new Date(Date.now() + 60 * 1000).toISOString(),
-    goal_score: options?.goal_score ?? 15,
+    timer_duration_sec: timerDurationSec,
+    timer_ends_at: timerDurationSec > 0 ? new Date(Date.now() + timerDurationSec * 1000).toISOString() : null,
+    goal_score: goalScore,
     device_mode: options?.device_mode ?? 'multi',
     used_card_ids: [],
     created_at: new Date().toISOString(),
