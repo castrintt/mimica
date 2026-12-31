@@ -1204,7 +1204,16 @@ export default function SalaPage({ params }: { params: { code: string } }) {
     if (room.mode === 'TEAMS') {
       const activeObj = players.find(p => p.id === activePlayerIdFromFsm);
       const meObj = players.find(p => p.id === playerId);
-      if (!activeObj || !meObj || activeObj.team != null && meObj.team != activeObj.team) return;
+      // Opção B: só o time oposto ao do mímico pode reivindicar o acerto;
+      // bloqueia se algum player não tiver time definido ou se for o mesmo time do mímico.
+      if (
+        !activeObj ||
+        !meObj ||
+        activeObj.team == null ||
+        meObj.team == null ||
+        meObj.team === activeObj.team
+      )
+        return;
     }
     const currentCard = cards.find(c => c.id === room.current_card_id) || null;
     const points = currentCard?.points ?? 1;
@@ -2038,7 +2047,14 @@ export default function SalaPage({ params }: { params: { code: string } }) {
         ? (() => {
             const activeObj = players.find(p => p.id === activePlayerIdFromFsm);
             const meObj = players.find(p => p.id === playerId);
-            return !!activeObj && !!meObj && activeObj.team != null && meObj.team === activeObj.team;
+            // Opção B: só o time oposto ao do mímico pode acertar; ambos precisam de time definido
+            return (
+              !!activeObj &&
+              !!meObj &&
+              activeObj.team != null &&
+              meObj.team != null &&
+              meObj.team !== activeObj.team
+            );
           })()
         : true);
     const currentCard = cards.find(c => c.id === room.current_card_id) || null;
