@@ -2154,7 +2154,7 @@ export default function SalaPage({ params }: { params: { code: string } }) {
             <button
               type="button"
               onClick={() => void runAction('Encerrando mímica...', handleTimerEnd)}
-              className="state-change w-full py-3.5 rounded-2xl bg-primary text-white font-label text-label-lg border-b-4 border-primary-shadow hover:bg-primary-hover active:translate-y-0.5 transition"
+              className="state-change w-full py-3.5 px-3 rounded-2xl bg-primary text-white font-label text-label-lg border-b-4 border-primary-shadow hover:bg-primary-hover active:translate-y-0.5 transition"
             >
               Encerrar mímica
             </button>
